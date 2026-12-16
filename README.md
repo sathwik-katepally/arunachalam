@@ -13,7 +13,10 @@ by auto** with a live GPS map that notices when you reach each of the 8 lingams.
 - Content is only temple, history, knowledge and prayer — logistics (tickets, timings, autos) are handled by the family, not shown to parents.
 - Phones may not be usable inside the temple, so Darshan works as a preview (and also step-by-step if the phone is allowed): "Before you go in" + the 7 places one by one + "How to pray inside", then a "Darshan done ✓" button after coming out.
 - Each lingam shows its own chant on arrival (e.g. ఓం ఇంద్ర లింగేశ్వరాయ నమః).
-- Giri: map + Now/Next card, gentle buzz + chime on arrival, manual "We are here ✓" if GPS is off.
+- Giri: map-first screen. The map sits on top and the Now/Next panel below it; nothing is drawn over the map.
+  The 8 lamps live in the top bar, the street map is faded so the numbered lingams and the road stand out,
+  and the panel grows (map shrinks, never disappears) only when you tap "Read more". Phone on its side: map left, panel right.
+- Arrival: gentle buzz + chime and the panel turns saffron with the prayer; manual "We are here ✓" if GPS is off.
 - Help: call family, bigger text, language.
 - Works offline after first open (service worker caches the app and every map tile already viewed).
 

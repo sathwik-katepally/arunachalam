@@ -180,26 +180,75 @@ details.know li { margin: 8px 0; font-size: .9rem; }
 .overview .t { font-weight: 600; }
 .overview .s { color: var(--muted); font-size: .82rem; }
 
-/* ---------- Giri: map + card ---------- */
-body.screen-giri main { padding-top: 0; }
-#map-wrap { position: relative; z-index: 0; height: 30dvh; min-height: 180px; border-bottom: 1px solid var(--line); transition: height .25s ease; }
-body.sheet-more #map-wrap { height: 18dvh; min-height: 120px; }
-@media (prefers-reduced-motion: reduce) { #map-wrap { transition: none; } }
+/* ---------- Giri: the map on top, the card below. They share the screen and never overlap. ---------- */
+body.screen-giri {
+  --map-min: 46dvh;
+  height: 100vh; height: 100dvh; min-height: 0; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(var(--map-min), 1fr) minmax(0, auto);
+}
+body.screen-giri.giri-reached, body.screen-giri.giri-preview { --map-min: 34dvh; }
+body.screen-giri.sheet-more { --map-min: 22dvh; }
+@media (max-height: 640px) {
+  body.screen-giri { --map-min: 40dvh; }
+  body.screen-giri.giri-reached, body.screen-giri.giri-preview { --map-min: 28dvh; }
+  body.screen-giri.sheet-more { --map-min: 20dvh; }
+}
+body.screen-giri #topbar { grid-row: 1; }
+#map-wrap { position: relative; z-index: 0; grid-row: 2; min-height: 0; }
 #map { position: absolute; inset: 0; background: #EFE8DC; }
+body.screen-giri main#view {
+  grid-row: 3; width: 100%; max-width: none; margin: 0; padding: 0; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  --panel: var(--card); background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -3px 12px rgba(60, 30, 10, .10);
+}
+body.screen-giri.giri-reached main#view { --panel: var(--now); border-top: 3px solid var(--primary); }
+body.screen-giri .giri-card { max-width: 640px; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 12px 16px 4px; }
+body.screen-giri .actionbar { position: sticky; bottom: 0; left: auto; right: auto; margin: 0 auto; max-width: 640px; padding: 8px 16px calc(10px + var(--safe-b)); background: var(--panel); }
+/* soft fade above the button: there is more to read if you scroll */
+body.screen-giri .actionbar::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; background: linear-gradient(to top, var(--panel), rgba(255,255,255,0)); pointer-events: none; }
+body.screen-giri #toast { top: auto; bottom: calc(var(--ab-h, 90px) + 10px); transform: translateX(-50%) translateY(12px); }
+body.screen-giri #toast.show { transform: translateX(-50%) translateY(0); }
+/* Phone on its side, tablet or computer: map on the left, card on the right. */
+@media (orientation: landscape) and (max-height: 560px), (min-width: 900px) {
+  body.screen-giri { grid-template-columns: minmax(0, 1fr) minmax(300px, 42%); grid-template-rows: auto minmax(0, 1fr); }
+  body.screen-giri #topbar { grid-column: 1 / -1; }
+  body.screen-giri #map-wrap { grid-column: 1; grid-row: 2; }
+  body.screen-giri main#view { grid-column: 2; grid-row: 2; border-top: 0; border-left: 1px solid var(--line); box-shadow: none; }
+  body.screen-giri.giri-reached main#view { border-top: 0; border-left: 3px solid var(--primary); }
+}
+/* A calm, faded street map so our numbered lingams and the road stand out. */
+#map .leaflet-tile-pane { filter: saturate(.4); opacity: .68; }
 .map-fab {
-  position: absolute; right: 12px; bottom: 12px; z-index: 500;
-  width: 56px; height: 56px; border-radius: 50%; border: 0;
-  background: #fff; color: var(--you); font-size: 1.6rem; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  position: absolute; right: 10px; bottom: 10px; z-index: 500;
+  width: 50px; height: 50px; border-radius: 50%; border: 0;
+  background: #fff; color: var(--you); font-size: 1.45rem; box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
 .leaflet-container { font: inherit; }
-.leaflet-control-attribution { font-size: 10px !important; }
-.giri-card { margin-top: 10px; padding: 14px 16px; }
-body.screen-giri #lamps { padding: 6px 10px 4px; }
-body.screen-giri .lamp { width: 30px; height: 30px; font-size: .75rem; }
+.leaflet-control-attribution { font-size: 9px !important; background: rgba(255,255,255,.6) !important; }
+/* The 8 lamps, small, inside the top bar */
+.mini-lamps { display: flex; justify-content: center; gap: 3px; max-width: 100%; }
+.mini-lamps .ml { flex: 0 1 20px; min-width: 12px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 11px; line-height: 1; font-weight: 700; background: rgba(255,255,255,.16); color: #fff; overflow: hidden; }
+.mini-lamps .ml.lit { background: var(--lamp); color: #3d1d00; box-shadow: 0 0 6px 1px rgba(244, 163, 64, .75); }
+@media (max-width: 359px) { .mini-lamps { gap: 2px; } .mini-lamps .ml { font-size: 10px; } }
+html.scale-1 .mini-lamps .ml, html.scale-2 .mini-lamps .ml { font-size: 10px; }
+.mini-lamps .ml.cur { box-shadow: 0 0 0 2px #fff; background: rgba(255,255,255,.3); }
+body.screen-giri #top-sub { line-height: 1; padding-top: 4px; }
+.giri-head .kicker { font-size: .78rem; font-weight: 700; color: var(--primary-dark); line-height: 1.3; }
+.giri-head .kicker.now { display: inline-block; font-size: .85rem; font-weight: 800; color: #fff; background: var(--primary); padding: 1px 10px; border-radius: 99px; margin-bottom: 2px; }
+@media (max-width: 359px) {
+  body.screen-giri .giri-head .badge { width: 44px; height: 44px; font-size: 1.1rem; }
+  body.screen-giri .giri-head .listen-round { width: 50px; height: 50px; font-size: 1.3rem; }
+  body.screen-giri .giri-head { gap: 10px; }
+  body.screen-giri .actionbar .btn.primary { font-size: 1rem; padding: 10px 12px; }
+}
+.giri-head .dist { color: var(--text); font-weight: 600; font-size: .9rem; margin-top: 2px; }
+.giri-card .more-btn { min-height: 48px; padding: 6px 16px; font-size: .9rem; margin-top: 2px; }
 .ready-h { font-size: 1.5rem; color: var(--head); margin: 10px 0 6px; line-height: 1.4; }
 .pray { margin: 10px 0 4px; padding: 10px 14px; border-radius: 14px; background: #FFF1DC; border-left: 5px solid var(--lamp); color: var(--head); font-weight: 700; font-size: 1.08em; line-height: 1.5; }
+.pray .cap { display: block; font-size: .8rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 2px; }
 .giri-card .arrived { font-size: .92rem; font-weight: 700; color: var(--primary-dark); margin: 8px 0 0; }
-.state-tag { display: inline-block; font-size: 1rem; font-weight: 800; letter-spacing: .04em; padding: 3px 12px; border-radius: 99px; background: #F3EBDD; color: var(--head); }
+.state-tag { display: inline-block; font-size: .95rem; font-weight: 800; padding: 2px 12px; border-radius: 99px; background: #F3EBDD; color: var(--head); }
 .giri-card.reached { background: var(--now); border-color: var(--primary); border-width: 2px; }
 .giri-card.reached .state-tag { background: var(--primary); color: #fff; }
 .giri-head { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
@@ -212,8 +261,8 @@ body.screen-giri .lamp { width: 30px; height: 30px; font-size: .75rem; }
 .giri-head.wrap h2.long { font-size: 1.12rem; }
 .step-card-d .giri-head { margin-top: 0; }
 .step-card-d .l0 { margin: 12px 0; }
-.giri-head .meta { color: var(--muted); font-size: .8rem; }
-.giri-card .l0 { text-align: left; margin: 8px 0 12px; font-size: 1rem; }
+.giri-head .meta { color: var(--muted); font-size: .82rem; }
+.giri-card .l0 { text-align: left; margin: 8px 0 8px; font-size: 1rem; }
 .next-line { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #F6F0E6; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; border: 0; width: 100%; text-align: left; font: inherit; }
 .next-line b { color: var(--head); }
 .onway { margin-top: 10px; font-size: .85rem; color: var(--muted); }
@@ -288,5 +337,3 @@ body.screen-giri .lamp { width: 30px; height: 30px; font-size: .75rem; }
 .listen-round { width: 58px; height: 58px; font-size: 1.5rem; line-height: 1; padding: 0; }
 .listen-round.pulse { animation: pulse 1.2s ease-in-out 4; }
 .more-btn { min-height: 50px; font-size: .95rem; }
-body.giri-reached #map-wrap { height: 24dvh; min-height: 150px; }
-body.giri-reached.sheet-more #map-wrap { height: 18dvh; min-height: 120px; }
