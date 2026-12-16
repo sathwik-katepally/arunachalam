@@ -181,7 +181,15 @@ function fit() {
   syncActionbar();
   syncScrollCue();
 }
-new MutationObserver(() => { uiGen++; fit(); }).observe(view, { childList: true });
+// When the big bottom button turns into a different action (Next → Done → Start…), it ignores taps
+// for a moment: a shaky double or triple tap must never press the new button that appears in the same place.
+let primaryKey = '', primaryChangedAt = 0;
+function notePrimary() {
+  const b = view.querySelector('.actionbar .btn.primary');
+  const k = b ? `${b.dataset.action}|${b.dataset.id || ''}|${b.dataset.n || ''}|${location.hash}` : '';
+  if (k !== primaryKey) { primaryKey = k; primaryChangedAt = Date.now(); }
+}
+new MutationObserver(() => { uiGen++; fit(); notePrimary(); }).observe(view, { childList: true });
 new MutationObserver(() => { uiGen++; }).observe(document.getElementById('sheet'), { childList: true });
 new ResizeObserver(fit).observe(view);
 window.addEventListener('resize', fit);
@@ -877,6 +885,11 @@ document.addEventListener('click', e => {
   const sinceLast = now - lastActionAt;
   lastActionAt = now; // a burst of taps stays blocked until the finger pauses
   if (sinceLast < (window.__tapGuardMs ?? 450) && uiGen !== uiGenAtAction) return;
+  const armMs = window.__armMs ?? (window.__tapGuardMs === 0 ? 0 : 800);
+  if (el.matches('.actionbar .btn.primary') && now - primaryChangedAt < armMs) {
+    primaryChangedAt = Math.max(primaryChangedAt, now - armMs + 700); // a burst stays blocked; a calm tap 0.7 s later works
+    return;
+  }
   unlockAudio();
   uiGenAtAction = uiGen; // if the screen changes after this tap, a quick second tap is a ghost
   const a = el.dataset.action;
