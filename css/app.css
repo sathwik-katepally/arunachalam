@@ -90,9 +90,11 @@ p { margin: 0; }
   :root { --top-h: 48px; }
   #topbar { grid-template-columns: 112px minmax(0, 1fr) 112px; }
   .top-btn { width: 112px; height: 44px; flex-direction: row; gap: 8px; }
-  .top-title { display: flex; align-items: center; justify-content: center; gap: 12px; }
-  #top-title { flex: 0 1 auto; min-width: 0; }
-  #top-sub { flex: none; }
+  /* the title stays in the centre of the screen, the dots under it */
+  #top-title { font-size: 16px; line-height: 22px; }
+  #top-sub, .progress { height: 18px; line-height: 18px; }
+  .mini-lamps .ml { width: 12px; height: 12px; }
+  .mini-lamps .ml.cur { width: 10px; height: 10px; margin: 1px; }
 }
 
 /* ---------- Page ---------- */
@@ -112,8 +114,18 @@ body.screen-lang main { padding: 0; }
 .btn.primary { min-height: 60px; background: var(--primary); border-color: var(--primary); color: #fff; font-size: 1rem; }
 .btn.primary:active { background: var(--primary-dark); }
 /* "We are here" while still far away: same button, quiet look */
-.btn.primary.quiet { background: #fff; border-color: var(--head); color: var(--head); }
+.btn.primary.quiet { background: var(--now); border-color: var(--head); color: var(--head); }
 .btn.primary.quiet:active { background: #F3EBDD; }
+/* List row (the 5th kind): full width, text left, chevron right — next stop, optional stops, nearby, home steps */
+.lrow {
+  display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 12px; align-items: center;
+  width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border: 0; border-radius: var(--radius);
+  background: #F6F0E6; color: var(--text); text-align: left; font-size: .9rem; line-height: 1.4;
+}
+.lrow:active { background: #EDE3D2; }
+.lrow > .ic { color: var(--head); }
+.lrow b { color: var(--head); }
+.row-cap { display: block; font-size: .7rem; font-weight: 700; color: var(--muted); }
 .btn.text { min-height: 48px; border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; font-size: .8rem; }
 .btn.listen.playing, .icon-btn.playing { background: var(--head); color: #fff; }
 .btn.row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; justify-content: stretch; justify-items: start; text-align: left; min-height: 72px; padding: 8px 16px 8px 12px; }
@@ -133,8 +145,10 @@ body.screen-lang main { padding: 0; }
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
   padding: 8px max(16px, calc(50vw - 304px)) calc(12px + var(--safe-b));
   background: var(--bg); border-top: 1px solid var(--line);
-  font-size: min(1rem, 22px);
+  font-size: min(1rem, 22px); transition: box-shadow .2s;
 }
+/* More to read below: a soft shadow on the bar's top edge (the bar itself stays solid) */
+main.can-scroll .actionbar { box-shadow: 0 -6px 12px -4px rgba(60, 30, 10, .28); }
 .actionbar .btn.primary { flex: 1; width: auto; min-width: 0; height: auto; min-height: 60px; font-size: inherit; padding: 4px 12px; }
 .actionbar .icon-btn { width: 60px; height: 60px; }
 .actionbar .ab-hint { flex: 0 0 100%; font-size: min(.7rem, 16px); line-height: 1.4; color: var(--head); font-weight: 700; text-align: center; }
@@ -143,7 +157,16 @@ body.screen-lang main { padding: 0; }
 .lang-screen { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 24px 16px; width: 100%; max-width: 520px; margin: 0 auto; text-align: center; }
 .om { font-size: 4rem; color: var(--primary); line-height: 1; }
 .lang-screen h1 { font-size: 1.5rem; }
+.lang-btns { display: grid; gap: 12px; }
 .lang-btn { min-height: 60px; font-size: 1.2rem; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .lang-screen { justify-content: flex-start; gap: 8px; padding: 12px 16px; }
+  .om { font-size: 2rem; }
+  .lang-screen h1 { font-size: 1.2rem; }
+  .lang-screen h1 br { display: none; }
+  .lang-screen h1 span { margin-left: .4em; }
+  .lang-btns { grid-template-columns: 1fr 1fr; }
+}
 
 /* ---------- Home ---------- */
 .greet { text-align: center; }
@@ -152,10 +175,8 @@ body.screen-lang main { padding: 0; }
 .intro { text-align: center; color: var(--muted); font-size: .9rem; }
 .step-card { padding: 0; border-width: 1.5px; }
 .step-card.current { border-color: var(--primary); background: var(--now); }
-.step-main {
-  display: grid; grid-template-columns: 48px minmax(0, 1fr) 24px; gap: 12px; align-items: center;
-  width: 100%; min-height: 80px; padding: 16px; border: 0; border-radius: var(--radius); background: none; text-align: left; color: var(--head);
-}
+.step-main { grid-template-columns: 48px minmax(0, 1fr) 24px; min-height: 80px; padding: 16px; background: none; color: var(--head); font-size: 1rem; line-height: inherit; }
+.step-main:active { background: rgba(92, 26, 27, .06); }
 .step-card > .btn { width: calc(100% - 32px); margin: 0 16px 16px; }
 .step-num, .badge {
   flex: none; width: 48px; height: 48px; border-radius: 50%;
@@ -170,10 +191,10 @@ body.screen-lang main { padding: 0; }
 .pill { display: inline-flex; align-items: center; gap: 4px; font-size: .7rem; font-weight: 700; padding: 2px 12px 2px 8px; border-radius: 99px; background: var(--done); color: #fff; margin-top: 4px; }
 .pill .ic { width: 16px; height: 16px; }
 details.know { padding: 0 16px; }
-details.know summary { min-height: 52px; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--head); cursor: pointer; list-style: none; }
+details.know summary { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; color: var(--head); cursor: pointer; list-style: none; }
 details.know summary::-webkit-details-marker { display: none; }
 details.know summary .ic { transition: transform .2s; }
-details.know[open] summary .ic { transform: rotate(90deg); }
+details.know[open] summary .ic { transform: rotate(180deg); }
 details.know ul { margin: 0 0 16px; padding-left: 1.1em; }
 details.know li { margin: 8px 0 0; font-size: .9rem; }
 .all-done { padding: 16px; border-radius: var(--radius); background: #EAF3EC; color: var(--done); font-weight: 700; text-align: center; }
@@ -184,7 +205,11 @@ details.know li { margin: 8px 0 0; font-size: .9rem; }
 .giri-head .kicker.now { display: inline-block; color: #fff; background: var(--primary); padding: 0 12px; border-radius: 99px; margin-bottom: 2px; }
 .giri-head h2 { font-size: min(1.2rem, 7.5vw); }
 .giri-head h2.long { font-size: min(1rem, 22px); }
-.giri-head .meta { color: var(--muted); font-size: .75rem; line-height: 1.4; }
+.giri-head .meta { color: var(--muted); font-size: min(.75rem, 15px); line-height: 1.4; }
+/* Biggest text: the words matter more than the ornaments */
+html.scale-2 .step-card-d .giri-head { grid-template-columns: minmax(0, 1fr) 52px; }
+html.scale-2 .step-card-d .giri-head .badge { display: none; }
+html.scale-2 .giri-card.reached .giri-head .meta { display: none; }
 .giri-head .dist { color: var(--text); font-weight: 800; font-size: min(1.15rem, 7vw); line-height: 1.4; white-space: nowrap; }
 .listen-round.pulse { animation: pulse 1.2s ease-in-out 4; }
 @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(92,26,27,.0); } 50% { box-shadow: 0 0 0 8px rgba(92,26,27,.18); } }
@@ -199,7 +224,7 @@ details.know li { margin: 8px 0 0; font-size: .9rem; }
 .l1 li + li { margin-top: 8px; }
 .l2 { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; gap: 12px; }
 .l2 h3 { display: flex; align-items: center; gap: 8px; }
-.tip { padding: 12px 16px; border-radius: var(--radius); background: #EEF5EF; color: #1f4a28; font-size: .88rem; }
+.tip { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-radius: var(--radius); background: #EEF5EF; color: #1f4a28; font-size: .88rem; }
 .l1, .l2 { scroll-margin-top: calc(var(--top-h) + 120px); scroll-margin-bottom: calc(var(--ab-h, 0px) + 16px); }
 .reveal { animation: reveal .2s ease-out; }
 @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -249,13 +274,11 @@ body.screen-giri main#view {
   --panel: var(--card); background: var(--panel); border-top: 1px solid var(--line);
 }
 body.screen-giri.giri-reached main#view { --panel: var(--now); border-top: 3px solid var(--primary); }
-body.screen-giri .giri-card { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 12px 16px 16px; }
+body.screen-giri .giri-card { display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 12px 16px 24px; }
 body.screen-giri .giri-card.reached .pray { background: #fff; border: 1px solid var(--line); }
 /* Reading more: the stop's name stays at the top of the panel */
 body.screen-giri .giri-card.open .giri-head { position: sticky; top: 0; z-index: 5; margin: -12px -16px 0; padding: 8px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
-body.screen-giri .actionbar { position: sticky; background: var(--panel); transition: box-shadow .2s; }
-/* More to read below: a soft shadow on the bar's top edge (the bar itself stays solid) */
-body.screen-giri main.can-scroll .actionbar { box-shadow: 0 -6px 12px -4px rgba(60, 30, 10, .28); }
+body.screen-giri .actionbar { position: sticky; background: var(--panel); }
 /* Phone on its side, tablet or computer: map on the left, card on the right. */
 @media (orientation: landscape) and (max-height: 560px), (min-width: 900px) {
   body.screen-giri { grid-template-columns: minmax(0, 1fr) minmax(300px, 42%); grid-template-rows: auto minmax(0, 1fr); }
@@ -277,20 +300,16 @@ body.screen-giri main.can-scroll .actionbar { box-shadow: 0 -6px 12px -4px rgba(
 }
 /* A calm grey street map so our numbered lingams and the road stand out. */
 #map .leaflet-tile-pane { filter: grayscale(1) contrast(.9); opacity: .6; }
+#map-wrap.tiny .map-fab { display: none; }
 .map-fab { position: absolute; right: 12px; bottom: 12px; z-index: 500; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .leaflet-container { font: inherit; }
 .leaflet-control-attribution { font-size: 9px !important; background: rgba(255,255,255,.6) !important; }
 
-.next-line { display: grid; grid-template-columns: minmax(0, 1fr) 24px; gap: 8px; align-items: center; width: 100%; min-height: 52px; padding: 8px 12px 8px 16px; border-radius: var(--radius); background: #F6F0E6; border: 0; text-align: left; font-size: .9rem; color: var(--text); }
 .giri-card.reached .next-line { background: #F8E3C8; }
 .next-line .nl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
 .next-line .nl-name { flex: 1 1 auto; min-width: 0; }
-.next-line b { color: var(--head); }
 .next-line .nl-dist { flex: none; white-space: nowrap; font-weight: 700; color: var(--text); }
-.next-line > .ic { color: var(--head); }
-.onway { font-size: .8rem; color: var(--muted); }
-.onway button { border: 0; background: none; color: var(--head); text-decoration: underline; text-underline-offset: 3px; padding: 4px; font-size: inherit; min-height: 48px; }
-.nearby-chip { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: 8px; align-items: center; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: var(--radius); border: 1.5px solid var(--head); background: #fff; color: var(--head); font-size: .85rem; text-align: left; }
+.onway { display: grid; gap: 8px; }
 
 /* Map markers: a 48px tap area with the visible marker centred in it */
 .mkw { display: grid; place-items: center; }
@@ -301,12 +320,13 @@ body.screen-giri main.can-scroll .actionbar { box-shadow: 0 -6px 12px -4px rgba(
 .mk-l.target { background: var(--primary); width: 40px; height: 40px; font-size: 17px; border-width: 3px; }
 .mk-x { width: 26px; height: 26px; background: #fff; color: var(--head); border: 2px solid var(--head); font-size: 12px; border-radius: 6px; transform: rotate(45deg); }
 .mk-x span { transform: rotate(-45deg); }
-.mk-t { width: 42px; height: 42px; background: #fff; border: 3px solid var(--primary); font-size: 22px; }
+.mk-t { width: 42px; height: 42px; background: #fff; border: 3px solid var(--primary); color: var(--head); }
 /* the stop whose details are open */
 .mk.focus { outline: 3px solid var(--you); outline-offset: 3px; }
 /* Zoomed out: optional stops hidden; the temple shrinks and steps aside so lingam 1 stays readable */
 #map.z-far .mkw-x { display: none; }
-#map.z-mid .mk-t { width: 30px; height: 30px; font-size: 15px; border-width: 2px; transform: translate(-16px, -26px); }
+#map.z-mid .mk-t .ic { width: 18px; height: 18px; }
+#map.z-mid .mk-t { width: 30px; height: 30px; border-width: 2px; transform: translate(-16px, -26px); }
 
 /* ---------- Sheets (help / location / confirm) ---------- */
 #sheet-backdrop { position: fixed; inset: 0; background: rgba(30, 15, 5, .45); z-index: 1900; }

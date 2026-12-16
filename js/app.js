@@ -61,9 +61,6 @@ function applyScale() {
   document.documentElement.classList.remove('scale-1', 'scale-2');
   if (state.scale) document.documentElement.classList.add(`scale-${state.scale}`);
 }
-// Kept for truly global messages only; nothing in the guide pops a toast over a card any more.
-let toastTimer;
-function hideToast() { clearTimeout(toastTimer); $('#toast').classList.remove('show'); }
 function L2(obj) { return t(obj); }
 function list(obj) { const v = obj?.[getLang()] ?? obj?.en ?? []; return Array.isArray(v) ? v : [v]; }
 function paras(text) { return String(text || '').split(/\n+/).map(p => `<p>${esc(p)}</p>`).join(''); }
@@ -80,6 +77,8 @@ const ICON = {
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>',
   book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
+  tip: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  gopuram: '<path d="M4 21h16"/><path d="M6 21v-5h12v5"/><path d="M8 16v-4h8v4"/><path d="M10 12V8h4v4"/><path d="M12 8V4"/><path d="M11 21v-2.5h2V21"/>',
   text: '<path d="M2 19 7.5 5 13 19"/><path d="M4 14h7"/><path d="M15 19l3.5-8 3.5 8"/><path d="M16.3 16h4.4"/>',
 };
 const icon = name => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
@@ -152,7 +151,7 @@ function syncActionbar() {
   document.documentElement.style.setProperty('--ab-h', `${ab ? Math.ceil(ab.getBoundingClientRect().height) : 0}px`);
 }
 // Shrink a label a little rather than let it wrap; below `min` px it may wrap after all.
-function fitOneLine(el, min) {
+function fitOneLine(el, min, mayWrap = true) {
   el.style.fontSize = ''; el.style.whiteSpace = 'nowrap';
   const cs = getComputedStyle(el);
   const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -160,7 +159,7 @@ function fitOneLine(el, min) {
   const over = () => range.getBoundingClientRect().width > room + 0.5;
   let fs = parseFloat(cs.fontSize);
   while (over() && fs > min) { fs -= 1; el.style.fontSize = `${fs}px`; }
-  if (over()) el.style.whiteSpace = '';
+  if (over()) el.style.whiteSpace = mayWrap ? 'normal' : '';
 }
 // Titles may wrap between words, but a long word ("అరుణాచలేశ్వరుడు") must not be cut in the middle.
 function fitWords(el, min) {
@@ -171,13 +170,16 @@ function fitWords(el, min) {
 }
 // On the map screen: is there more to read below the fold of the panel?
 function syncScrollCue() {
-  view.classList.toggle('can-scroll', document.body.classList.contains('screen-giri') && view.scrollTop + view.clientHeight < view.scrollHeight - 4);
+  const more = document.body.classList.contains('screen-giri')
+    ? view.scrollTop + view.clientHeight < view.scrollHeight - 4
+    : window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 4;
+  view.classList.toggle('can-scroll', more);
 }
 function fit() {
-  fitOneLine($('#top-title'), 14);
+  fitOneLine($('#top-title'), 14, false);
   view.querySelectorAll('.actionbar .btn.primary').forEach(el => fitOneLine(el, 15));
   view.querySelectorAll('.giri-head h2').forEach(el => fitWords(el, 17));
-  view.querySelectorAll('.giri-head .dist').forEach(el => fitOneLine(el, 15));
+  view.querySelectorAll('.giri-head .dist').forEach(el => fitOneLine(el, 18));
   syncActionbar();
   syncScrollCue();
 }
@@ -194,6 +196,7 @@ new MutationObserver(() => { uiGen++; }).observe(document.getElementById('sheet'
 new ResizeObserver(fit).observe(view);
 window.addEventListener('resize', fit);
 view.addEventListener('scroll', syncScrollCue, { passive: true });
+window.addEventListener('scroll', syncScrollCue, { passive: true });
 document.fonts?.ready?.then(fit);
 
 /* ============================== Router ============================= */
@@ -205,7 +208,7 @@ function route() {
 function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
 let ui = { more: false, story: false };
 // "Read more" never follows you to another screen.
-window.addEventListener('hashchange', () => { ui = { more: false, story: false }; closeSheet(true); tts.stop(); hideToast(); render(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { ui = { more: false, story: false }; closeSheet(true); tts.stop(); render(); window.scrollTo(0, 0); });
 
 function render() {
   applyLang();
@@ -236,8 +239,10 @@ function renderLang() {
       <div class="om" aria-hidden="true">ॐ</div>
       <h1>అరుణాచలం గైడ్<br><span class="muted" style="font-size:.8em">Arunachalam Guide</span></h1>
       <p class="muted">భాష ఎంచుకోండి · Choose language</p>
-      <button class="btn primary lang-btn" data-action="lang" data-lang="te">తెలుగు</button>
-      <button class="btn lang-btn" data-action="lang" data-lang="en">English</button>
+      <div class="lang-btns">
+        <button class="btn lang-btn" data-action="lang" data-lang="te">తెలుగు</button>
+        <button class="btn lang-btn" data-action="lang" data-lang="en">English</button>
+      </div>
     </div>`;
 }
 
@@ -265,7 +270,7 @@ function renderHome() {
     <div class="greet"><div class="om-small" aria-hidden="true">ॐ</div><h1>${t('om')}</h1></div>
     <p class="intro">${t('homeIntro')}</p>
     <div class="card step-card ${cur === 1 ? 'current' : ''} ${dDone ? 'done' : ''}">
-      <button class="step-main" data-action="go-darshan">
+      <button class="lrow step-main" data-action="go-darshan">
         <span class="step-num">${dDone ? icon('check') : '1'}</span>
         <span><h2>${t('darshan')}</h2><p>${t('darshanSub')}</p>${dDone ? donePill : ''}</span>
         ${icon('chevR')}
@@ -273,7 +278,7 @@ function renderHome() {
       ${seen ? `<button class="btn" data-action="darshan-again">${t('seeAgain')}</button>` : ''}
     </div>
     <div class="card step-card ${cur === 2 ? 'current' : ''} ${gDone ? 'done' : ''}">
-      <button class="step-main" data-action="go-giri">
+      <button class="lrow step-main" data-action="go-giri">
         <span class="step-num">${gDone ? icon('check') : '2'}</span>
         <span><h2>${t('giri')}</h2><p>${t('giriSub')}</p>
         ${gDone ? donePill : gCount ? `<p><b>${t('countDone', { n: gCount })}</b></p>` : ''}</span>
@@ -281,7 +286,7 @@ function renderHome() {
       </button>
     </div>
     <details class="know card">
-      <summary>${icon('chevR')}<span>${t('goodToKnow')}</span></summary>
+      <summary><span>${t('goodToKnow')}</span>${icon('chevD')}</summary>
       <ul>${KNOW.map(k => `<li>${esc(L2(k))}</li>`).join('')}</ul>
     </details>
     ${cur === 0 ? `<p class="all-done">🙏 ${t('allDone')}</p>` : ''}
@@ -327,7 +332,7 @@ function renderDarshan(n) {
       <div class="card">
         <h3>${t('whatYouSee')}</h3>
         <ol class="overview">
-          ${DARSHAN.map((s, i) => `<li><span class="n">${i + 1}</span><span><div class="t">${s.icon} ${esc(L2(s.title))}</div><div class="s">${esc(L2(s.l0))}</div></span></li>`).join('')}
+          ${DARSHAN.map((s, i) => `<li><span class="n">${i + 1}</span><span><div class="t">${esc(L2(s.title))}</div><div class="s">${esc(L2(s.l0))}</div></span></li>`).join('')}
         </ol>
       </div>
       ${actionbar(`<button class="btn primary" data-action="darshan-step" data-n="1"><span>${t('goInside')}</span>${icon('chevR')}</button>`)}`;
@@ -358,7 +363,7 @@ function renderDarshan(n) {
   if (s.l2) regSpeak('l2', L2(s.l2));
   view.innerHTML = `
     <article class="card step-card-d ${ui.more ? 'open' : ''}" aria-live="polite">
-      ${head({ badge: `<span class="badge extra" aria-hidden="true">${s.icon}</span>`, title: L2(s.title) })}
+      ${head({ badge: `<span class="badge">${n}</span>`, title: L2(s.title) })}
       <p class="l0">${esc(L2(s.l0))}</p>
       ${prayLine(s)}
       ${moreBtn()}
@@ -373,7 +378,7 @@ function moreBlock(s) {
     <div class="l1 reveal">
       <ul>${list(s.l1).map(p => `<li>${esc(p)}</li>`).join('')}</ul>
     </div>
-    ${s.tip ? `<div class="tip reveal">💡 ${esc(L2(s.tip))}</div>` : ''}
+    ${s.tip ? `<div class="tip reveal">${icon('tip')}<span>${esc(L2(s.tip))}</span></div>` : ''}
     ${s.l2 ? (ui.story
       ? `<div class="l2 reveal"><h3>${icon('book')}${t('story')}</h3>${paras(L2(s.l2))}${listenBtn('l2')}</div>`
       : `<button class="btn" data-action="story">${icon('book')}<span>${t('story')}</span></button>`) : ''}`;
@@ -497,7 +502,7 @@ function renderCard() {
     const n = reached && isLingam ? nextTargetAfter(s.id) : nextId;
     if (n && n !== s.id) {
       const ns = byId[n];
-      nextLine = `<button class="next-line" data-action="focus" data-id="${n}">
+      nextLine = `<button class="lrow next-line" data-action="focus" data-id="${n}">
         <span class="nl"><span class="nl-name">${t('nextIs')}: <b>${stopNum(ns) ? stopNum(ns) + '. ' : ''}${esc(L2(ns.name))}</b></span>
         <span class="nl-dist muted" data-from="${s.id}">${esc(nextDistText(n, s.id))}</span></span>${icon('chevR')}</button>`;
     }
@@ -505,14 +510,14 @@ function renderCard() {
 
   const onwayMode = !reached && !preview;
   const extras = onwayMode ? extrasBetween(s.id) : [];
-  const onway = extras.length ? `<div class="onway">${t('alongWay')} ${extras.map(e => `<button data-action="focus" data-id="${e.id}" data-mode="preview">${e.icon} ${esc(L2(e.name))}</button>`).join(', ')}</div>` : '';
+  const onway = extras.length ? `<div class="onway"><div class="row-cap">${t('alongWay')}</div>${extras.map(e => `<button class="lrow" data-action="focus" data-id="${e.id}" data-mode="preview"><span>${esc(L2(e.name))}</span>${icon('chevR')}</button>`).join('')}</div>` : '';
 
   let primary;
   if (reached) {
     primary = isLingam
       ? `<button class="btn primary" data-action="giri-done" data-id="${s.id}"><span>${t('doneNext')}</span>${icon('chevR')}</button>`
       : s.id === 'temple'
-        ? `<button class="btn primary" data-action="giri-finish">${t('giriDone')} 🙏</button>`
+        ? `<button class="btn primary" data-action="giri-finish">${icon('check')}<span>${t('giriDone')}</span></button>`
         : `<button class="btn primary" data-action="giri-continue"><span>${t('continueRide')}</span>${icon('chevR')}</button>`;
   } else if (preview) {
     primary = `<button class="btn primary" data-action="giri-continue">${icon('back')}<span>${t('backToRoute')}</span></button>`;
@@ -523,7 +528,7 @@ function renderCard() {
     primary = `${hint ? `<p class="ab-hint">${hint}</p>` : ''}<button class="btn primary ${farFromStop(s) ? 'quiet' : ''}" data-action="giri-here" data-id="${s.id}">${icon('check')}<span>${t('weAreHere')}</span></button>`;
   }
   const near = onwayMode && giri.nearby && byId[giri.nearby]
-    ? `<button class="nearby-chip" data-action="focus" data-id="${giri.nearby}" data-mode="preview">${icon('locate')}<span>${t('nearbyNow')}: <b>${esc(L2(byId[giri.nearby].name))}</b></span>${icon('chevR')}</button>` : '';
+    ? `<button class="lrow nearby-chip" data-action="focus" data-id="${giri.nearby}" data-mode="preview"><span><span class="row-cap">${t('nearbyNow')}</span><b>${esc(L2(byId[giri.nearby].name))}</b></span>${icon('chevR')}</button>` : '';
 
   const undo = reached && isLingam && state.visited[s.id] ? `<button class="btn text" data-action="undo" data-id="${s.id}">${t('markUndo')}</button>` : '';
   const num = stopNum(s);
@@ -533,7 +538,7 @@ function renderCard() {
   view.innerHTML = `
     <article class="card giri-card ${reached ? 'reached' : ''} ${ui.more ? 'open' : ''}" aria-live="polite">
       ${head({
-        badge: num ? `<span class="badge">${num}</span>` : `<span class="badge extra" aria-hidden="true">${s.icon}</span>`,
+        badge: num ? `<span class="badge">${num}</span>` : `<span class="badge extra" aria-hidden="true">${s.id === 'temple' ? icon('gopuram') : esc(s.short || '')}</span>`,
         title: L2(s.name), kicker: esc(tag), kickerCls: reached ? 'now' : '', meta, dist,
       })}
       ${showPray ? prayLine(s, reached && isLingam ? t('arrivedLine') : '') : ''}
@@ -563,8 +568,9 @@ function setFocus(id, mode) {
   tts.stop();
   renderGiri();
   const s = byId[id];
-  // An optional stop is hidden on the far-out map: come close enough to see the one being read about.
-  if (map && s && mode !== 'onway' && s.kind === 'extra' && map.getZoom() < 15) map.setView([s.lat, s.lng], 15, { animate: !reducedMotion() });
+  // An optional stop is hidden on the far-out map, and on a short map the markers pile up:
+  // come close enough to see the one being read about.
+  if (map && s && mode !== 'onway' && (s.kind === 'extra' || mapSmall()) && map.getZoom() < 15) map.setView([s.lat, s.lng], 15, { animate: !reducedMotion() });
   else if (map && s && mode !== 'onway') map.panTo([s.lat, s.lng], { animate: !reducedMotion() });
   else if (mode === 'onway' && following) { giri.lastFix ? frameYouAndTarget(true) : fitLoop(); }
 }
@@ -586,6 +592,12 @@ function arrive(id, manual = false) {
     chime();
   }
   setFocus(id, 'reached');
+  // The words to say must be in view without scrolling, whatever the text size.
+  requestAnimationFrame(() => {
+    const pr = view.querySelector('.pray'), ab = view.querySelector('.actionbar');
+    const over = pr && ab ? pr.getBoundingClientRect().bottom + 8 - ab.getBoundingClientRect().top : 0;
+    if (over > 0) view.scrollTop += over;
+  });
   const btn = document.querySelector('.listen-round');
   if (btn) { btn.classList.add('pulse'); setTimeout(() => btn.classList.remove('pulse'), 5000); }
 }
@@ -617,7 +629,15 @@ function initMap() {
   map.createPane('you').style.zIndex = 650;
   map.getPane('you').style.pointerEvents = 'none';
   // The map area changes size when the card grows or shrinks: keep Leaflet in step.
-  new ResizeObserver(() => { map.invalidateSize(false); fitLoop(); }).observe($('#map-wrap'));
+  new ResizeObserver(() => {
+    map.invalidateSize(false);
+    $('#map-wrap').classList.toggle('tiny', $('#map-wrap').clientHeight < 160); // no room for the locate button
+    if (!following) return;
+    const s = byId[giri.focus];
+    if (giri.mode !== 'onway') { if (s && mapSmall()) map.setView([s.lat, s.lng], Math.max(map.getZoom(), 15), { animate: false }); }
+    else if (giri.lastFix) frameYouAndTarget(mapSmall());
+    else fitLoop();
+  }).observe($('#map-wrap'));
   map.fitBounds(layers.route.getBounds(), { padding: [24, 24] });
 
   layers.markers = {};
@@ -649,7 +669,7 @@ function paintDone() {
 function markerIcon(s) {
   const hit = (cls, html) => L.divIcon({ className: `mkw ${cls}`, html, iconSize: [48, 48], iconAnchor: [24, 24] });
   const focus = giri.mode === 'preview' && giri.focus === s.id ? 'focus' : '';
-  if (s.id === 'temple') return hit('mkw-t', `<div class="mk mk-t ${focus}">🛕</div>`);
+  if (s.id === 'temple') return hit('mkw-t', `<div class="mk mk-t ${focus}">${icon('gopuram')}</div>`);
   if (s.kind === 'lingam') {
     const cls = state.visited[s.id] ? 'visited' : s.id === nextTarget() ? 'target' : '';
     return hit('mkw-l', `<div class="mk mk-l ${cls} ${focus}">${state.visited[s.id] ? icon('check') : stopNum(s)}</div>`);
@@ -668,10 +688,18 @@ function updateMarkers() {
   }
 }
 
-// Without a position to follow, riding along shows the whole loop — whatever size the map has just become.
+// A short map (Read more open, big text, small phone) cannot show the whole loop without the markers piling up.
+const mapSmall = () => { const h = $('#map-wrap').clientHeight; return h > 0 && h < 200; };
+// Without a position to follow, riding along shows the whole loop — or, on a short map,
+// just the stretch from the previous stop to the one we are heading to.
 function fitLoop() {
   if (!map || !layers.route || giri.lastFix || !following || giri.mode !== 'onway' || $('#map-wrap').hidden) return;
-  map.fitBounds(layers.route.getBounds(), { padding: [24, 24], animate: false });
+  const s = byId[giri.focus] || byId[nextTarget()];
+  if (mapSmall() && s) {
+    const idx = LINGAMS.indexOf(s);
+    const prev = s.id === 'temple' ? LINGAMS[LINGAMS.length - 1] : idx > 0 ? LINGAMS[idx - 1] : byId.temple;
+    map.fitBounds(L.latLngBounds([[prev.lat, prev.lng], [s.lat, s.lng]]), { padding: [36, 36], maxZoom: 16, animate: false });
+  } else map.fitBounds(layers.route.getBounds(), { padding: [24, 24], animate: false });
 }
 // Keep the blue dot and the stop we are heading to on screen; only move the map when one leaves it.
 function frameYouAndTarget(force) {
@@ -742,7 +770,7 @@ function updateDistanceOnly() {
   if (!card) return;
   const di = distanceInfo(giri.focus);
   const d = card.querySelector('.giri-head .dist');
-  if (d && di) { d.textContent = di.txt; fitOneLine(d, 15); }
+  if (d && di) { d.textContent = di.txt; fitOneLine(d, 18); }
   const md = card.querySelector('.meta-dist');
   if (md && di) md.textContent = [di.from, di.txt].filter(Boolean).join(' ');
   const nl = card.querySelector('.nl-dist');
@@ -775,7 +803,6 @@ document.addEventListener('visibilitychange', () => {
 /* ============================== Sheets ============================= */
 let sheetOpen = false;
 function openSheet(html) {
-  hideToast();
   $('#sheet').innerHTML = `<div class="grabber"></div>${html}`;
   $('#sheet').hidden = false; $('#sheet-backdrop').hidden = false;
   if (!sheetOpen) history.pushState({ sheet: 1 }, '');
@@ -870,6 +897,15 @@ function saveFamily() {
 }
 document.getElementById('sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fam-in') { e.preventDefault(); saveFamily(); } });
 
+// Bring a newly opened block to the top of the reading area — just below the sticky card head, never under it.
+function scrollUnderHead(el) {
+  if (!el) return;
+  const hd = view.querySelector('.giri-head');
+  const top = document.body.classList.contains('screen-giri') ? 0 : $('#topbar').offsetHeight;
+  el.style.scrollMarginTop = `${top + (hd ? hd.offsetHeight : 0) + 8}px`;
+  el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+}
+
 function markHere(id) {
   if (noGps() && !state.hints.manual) { state.hints.manual = 1; save(); } // she knows the button now
   arrive(id, true);
@@ -917,11 +953,11 @@ document.addEventListener('click', e => {
       document.body.classList.toggle('sheet-more', ui.more && route().name === 'giri');
       route().name === 'giri' ? renderCard() : render();
       map?.invalidateSize(false);
-      if (ui.more) requestAnimationFrame(() => $('.l1')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' }));
+      if (ui.more) requestAnimationFrame(() => scrollUnderHead($('.l1')));
       break;
     case 'story':
       ui.story = true; route().name === 'giri' ? renderCard() : render();
-      requestAnimationFrame(() => $('.l2')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }));
+      requestAnimationFrame(() => scrollUnderHead($('.l2')));
       break;
     case 'focus': setFocus(el.dataset.id, el.dataset.mode || (el.dataset.id === nextTarget() ? 'onway' : 'preview')); break;
     case 'giri-here': {
@@ -931,7 +967,7 @@ document.addEventListener('click', e => {
       if (s && fx && fx.accuracy < 100 && Date.now() - fx.t < 60000) {
         const d = distanceM(fx.here, [s.lat, s.lng]);
         if (d > Math.max(150, (s.radius || 90) + fx.accuracy + 40)) {
-          openConfirm(t('farConfirm', { d: formatDistance(d, getLang()), place: L2(s.name) }),
+          openConfirm(t('farConfirm', { d: distanceInfo(id)?.txt || `${t('about')} ${formatDistance(d, getLang())}`, place: L2(s.name) }),
             { action: 'giri-here-yes', id, label: t('farYes') }, { action: 'close-sheet', label: t('farNo') });
           break;
         }
