@@ -131,7 +131,7 @@ export const DARSHAN = [
 // kind: temple | lingam | extra. Coordinates: see data/SOURCES.md.
 export const STOPS = [
   {
-    id: 'temple', kind: 'temple', order: 0, icon: '🛕', lat: 12.23160, lng: 79.06940,
+    id: 'temple', kind: 'temple', order: 0, icon: '🛕', lat: 12.23127, lng: 79.06967,
     name: { te: 'అరుణాచలేశ్వర ఆలయం', en: 'Arunachaleswarar Temple' }, ta: 'அண்ணாமலையார் கோவில்',
     l0: { te: 'ప్రదక్షిణ ఇక్కడ మొదలు, ఇక్కడే ముగింపు.', en: 'The circle starts and ends here.' },
     l1: {
@@ -149,8 +149,8 @@ export const STOPS = [
     name: { te: 'ఇంద్ర లింగం', en: 'Indra Lingam' }, ta: 'இந்திர லிங்கம்',
     l0: { te: 'మొదటి లింగం. దేవతల రాజు ఇంద్రుడు పూజించినది.', en: 'First lingam. Worshipped by Indra, king of the gods.' },
     l1: {
-      te: ['దిక్కు: తూర్పు. గుడి తూర్పు గోపురానికి దగ్గరలోనే.', 'గ్రహాలు: సూర్యుడు, శుక్రుడు (నమ్మకం).', 'కోరిక: ఆయుష్షు, అభివృద్ధి.'],
-      en: ['Direction: East, close to the temple\'s east tower.', 'Planets: Sun and Venus (belief).', 'Prayed for: long life, prosperity.'],
+      te: ['దిక్కు: తూర్పు. కార్ స్ట్రీట్‌లో, తూర్పు గోపురానికి సుమారు 250 మీటర్లు దక్షిణంగా.', 'గ్రహాలు: సూర్యుడు, శుక్రుడు (నమ్మకం).', 'కోరిక: ఆయుష్షు, అభివృద్ధి.'],
+      en: ['Direction: East. On Car Street, about 250 m south of the east tower.', 'Planets: Sun and Venus (belief).', 'Prayed for: long life, prosperity.'],
     },
     tip: { te: 'దుకాణాల మధ్య ఉంటుంది — సులువుగా దాటిపోతాం. డ్రైవర్‌కి ముందే చెప్పండి.', en: 'It sits among shops and is easy to miss — tell the driver beforehand.' },
     l2: {
@@ -173,7 +173,7 @@ export const STOPS = [
     },
   },
   {
-    id: 'seshadri', kind: 'extra', order: 2.3, icon: '🙏', short: 'S', lat: 12.22343, lng: 79.05740,
+    id: 'seshadri', kind: 'extra', order: 2.3, icon: '🙏', short: 'S', lat: 12.22384, lng: 79.05872,
     name: { te: 'శేషాద్రి స్వామి ఆశ్రమం', en: 'Seshadri Swamigal Ashram' }, ta: 'சேஷாத்திரி சுவாமிகள் ஆசிரமம்',
     l0: { te: 'బాల రమణుడిని కాపాడిన మహాత్ముడు శేషాద్రి స్వామి సమాధి.', en: 'Samadhi of Seshadri Swamigal, the saint who protected young Ramana.' },
     l1: {
@@ -186,13 +186,13 @@ export const STOPS = [
     name: { te: 'రమణాశ్రమం', en: 'Sri Ramana Ashram' }, ta: 'ரமணாஸ்ரமம்',
     l0: { te: 'భగవాన్ రమణ మహర్షి ఆశ్రమం. చాలా ప్రశాంతమైన చోటు.', en: 'Ashram of Bhagavan Ramana Maharshi. Very peaceful.' },
     l1: {
-      te: ['రమణ మహర్షి (1879–1950) 54 ఏళ్ళు అరుణాచలంలోనే ఉన్నారు.', 'ఆయన బోధ ఒకే ప్రశ్న: "నేను ఎవరు?"', 'సమాధి హాలు ఉదయం 11 నుంచి మధ్యాహ్నం 2 వరకు మూసి ఉంటుంది.'],
-      en: ['Ramana Maharshi (1879–1950) lived at Arunachala for 54 years.', 'His teaching is one question: "Who am I?"', 'The samadhi hall is closed 11 AM – 2 PM.'],
+      te: ['రమణ మహర్షి (1879–1950) 54 ఏళ్ళు అరుణాచలంలోనే ఉన్నారు.', 'ఆయన బోధ ఒకే ప్రశ్న: "నేను ఎవరు?"', 'ఆశ్రమం ఉదయం 5:30 – రాత్రి 8:30. సమాధి హాలు, అమ్మగారి సన్నిధి ఉదయం 11 – మధ్యాహ్నం 2 మూసి ఉంటాయి.'],
+      en: ['Ramana Maharshi (1879–1950) lived at Arunachala for 54 years.', 'His teaching is one question: "Who am I?"', 'Ashram open 5:30 AM–8:30 PM. Samadhi hall and Mother\'s shrine closed 11 AM–2 PM.'],
     },
     tip: { te: 'లోపల నిశ్శబ్దంగా ఉండాలి. చెప్పులు బయట.', en: 'Keep silence inside. Footwear outside.' },
     l2: {
-      te: '16 ఏళ్ళ వయసులో మదురైలో వెంకటరామన్‌కి "నేను ఎవరు?" అనే గొప్ప అనుభవం కలిగింది. వెంటనే ఇల్లు వదిలి అరుణాచలానికి వచ్చి, జీవితమంతా ఇక్కడే ఉన్నారు.\nఎవరు వచ్చినా ప్రేమగా చూసేవారు — మనుషులు, ఆవులు, కోతులు, కుక్కలు అందరినీ. ఆయనకి ఇష్టమైన ఆవు లక్ష్మి సమాధి కూడా ఇక్కడే ఉంది.',
-      en: 'At 16, in Madurai, Venkataraman had a deep experience of "Who am I?". He left home for Arunachala and stayed here all his life.\nHe treated everyone with love — people, cows, monkeys, dogs. Even his beloved cow Lakshmi has a samadhi here.',
+      te: '16 ఏళ్ళ వయసులో మదురైలో, ఒకరోజు వెంకటరామన్‌కి హఠాత్తుగా "నేను ఈ శరీరం కాదు" అనే గొప్ప అనుభవం కలిగింది. వెంటనే ఇల్లు వదిలి అరుణాచలానికి వచ్చి, జీవితమంతా ఇక్కడే ఉన్నారు.\nఎవరు వచ్చినా ప్రేమగా చూసేవారు — మనుషులు, ఆవులు, కోతులు, కుక్కలు అందరినీ. ఆయనకి ఇష్టమైన ఆవు లక్ష్మి సమాధి కూడా ఇక్కడే ఉంది.',
+      en: 'At 16, in Madurai, Venkataraman suddenly realised that he is not the body. He left home for Arunachala and stayed here all his life.\nHe treated everyone with love — people, cows, monkeys, dogs. Even his beloved cow Lakshmi has a samadhi here.',
     },
   },
   {
@@ -215,8 +215,8 @@ export const STOPS = [
     name: { te: 'నిరృతి లింగం', en: 'Niruthi Lingam' }, ta: 'நிருதி லிங்கம்',
     l0: { te: 'నాలుగో లింగం. నైరుతి దిక్కు రక్షకుడు నిరృతి పూజించినది.', en: 'Fourth lingam. Worshipped by Nirruti, guardian of the south-west.' },
     l1: {
-      te: ['దిక్కు: నైరుతి. ఎదురుగా కోనేరు, నంది ఉంటాయి.', 'గ్రహం: రాహువు (నమ్మకం). కోరిక: ఆరోగ్యం, సంతానం.', 'ఇది దాటాక కొండలో ఒక భాగం నంది ముఖంలా కనిపిస్తుంది — చూడండి!'],
-      en: ['Direction: South-West. A pond and a Nandi are opposite.', 'Planet: Rahu (belief). Prayed for: health, children.', 'After this, part of the hill looks like Nandi\'s face — look out!'],
+      te: ['దిక్కు: నైరుతి. దగ్గరలో పవిత్ర కోనేరు ఉంది.', 'గ్రహం: రాహువు (నమ్మకం). కోరిక: ఆరోగ్యం, సంతానం.', 'ఇది దాటాక కొండలో ఒక భాగం నంది ముఖంలా కనిపిస్తుంది — చూడండి!'],
+      en: ['Direction: South-West. A holy tank is nearby.', 'Planet: Rahu (belief). Prayed for: health, children.', 'After this, part of the hill looks like Nandi\'s face — look out!'],
     },
     l2: {
       te: 'నిరృతి నైరుతి దిక్కుకి రక్షకుడు.\nఈ లింగం దాటి కొంచెం ముందుకు వెళ్ళాక కొండ వైపు చూస్తే, కొండలో ఒక భాగం నంది (శివుడి వాహనం) ముఖంలా కనిపిస్తుందని భక్తులు చెబుతారు. ఆటోలో వెళ్తూ కుడి వైపు కొండ చూడండి.',
@@ -269,7 +269,7 @@ export const STOPS = [
       te: ['దిక్కు: ఉత్తరం.', 'గ్రహం: గురువు (బృహస్పతి) (నమ్మకం).', 'కోరిక: ఇంట్లో ధనం, సుఖం.'],
       en: ['Direction: North.', 'Planet: Jupiter (belief).', 'Prayed for: wealth and comfort at home.'],
     },
-    tip: { te: 'దాటగానే "ఇడుక్కు పిళ్ళైయార్" — ఇరుకైన దారిలోంచి దూరి వెళ్ళే వినాయకుడి గుడి. ఇరుకుగా ఉంటుంది — బయటి నుంచే దండం పెట్టుకోవచ్చు.', en: 'Just after is "Idukku Pillaiyar" — a Ganesha shrine you squeeze through. It is tight; you can simply pray from outside.' },
+    tip: { te: 'ఇది దాటి సుమారు 500 మీటర్ల తర్వాత, కొండ వైపు "ఇడుక్కు పిళ్ళైయార్" — ఇరుకైన దారిలోంచి దూరి వెళ్ళే వినాయకుడి గుడి. చాలా ఇరుకు — పెద్దవాళ్ళు బయటి నుంచే దండం పెట్టుకోండి.', en: 'About 500 m after this, on the hill side: "Idukku Pillaiyar" — a Ganesha shrine you squeeze through. Very tight — elders should simply pray from outside.' },
     l2: {
       te: 'కుబేరుడు దేవతల కోశాధికారి — ధనానికి అధిపతి. ఆయనకి ఆ సంపద ఇచ్చింది శివుడేనని నమ్మకం.\nఅందుకే ఇక్కడ కుటుంబం సుఖంగా, ఇంట్లో లోటు లేకుండా ఉండాలని ప్రార్థిస్తారు.',
       en: 'Kubera is the treasurer of the gods — lord of wealth. It is believed Shiva gave him that wealth.\nSo people pray here for a happy family and a home that lacks nothing.',

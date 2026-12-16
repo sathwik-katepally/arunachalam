@@ -20,6 +20,14 @@ Fact-check pass 2 (direct reads of Wikipedia + official Ramana ashram sites; HR&
   "about 5:30–12:30 & 3:30–9:30, ask at the gate"; ₹50 marked "usually"; Pathala Lingam corner removed
   (sources disagree); "Gopura Ganapathi" removed (no source); Kili Gopuram age marked "believed".
 
+OSM verification (Nominatim, polygon/node lookups):
+- Lingam pins vs named OSM objects: Indra W1553492403 (23 m), Yama N2154074938 (2 m), Niruthi N2154075000 (14 m),
+  Varuna N2154075143 (7 m), Vayu N2154075191 (10 m), Kubera N2154075184 (13 m), Isanya N2154075063 (8 m, unnamed).
+  Agni: no OSM object; pin matches blog DMS within 2.5 m and lies 59 m from the road (only lingam on the hill side).
+- Moved: start/end pin to Raja Gopuram W1553492433; Seshadri Ashram to N1128102026 (old pin was inside Ramana Ashram).
+- Idukku Pillaiyar N12580074337, ~500 m after Kubera on the hill side. Varuna is at ~48% of the loop.
+- Planet links follow devotional sites (astroved.com); Wikipedia's rasi list differs for Agni/Niruthi/Vayu → marked "belief".
+
 Temple facts:
 - Timings, ₹50 special darshan, Pournami date: annamalaiyar.hrce.tn.gov.in / tnhrce.gov.in pages.
 - Phone deposit rule (52 temples, Sep 2026): organiser.org, deccanchronicle.com, dtnext.in.

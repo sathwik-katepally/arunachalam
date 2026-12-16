@@ -35,10 +35,13 @@ const view = $('#view');
 setRoute(ROUTE);
 function computeStopAlong() { for (const s of STOPS) s.along = project([s.lat, s.lng]).along; }
 computeStopAlong();
-// Arrival radius: never overlapping with the nearest other stop.
+// Arrival radius: never overlapping the nearest stop of its own rank. Lingams only make room
+// for each other (an optional ashram next door must not shrink a lingam's circle); where an
+// extra overlaps a lingam, the tracker prefers the lingam we are heading to.
 for (const s of STOPS) {
+  const peers = s.kind === 'extra' ? STOPS : STOPS.filter(o => o.kind !== 'extra');
   let nn = Infinity;
-  for (const o of STOPS) if (o !== s) nn = Math.min(nn, distanceM([s.lat, s.lng], [o.lat, o.lng]));
+  for (const o of peers) if (o !== s) nn = Math.min(nn, distanceM([s.lat, s.lng], [o.lat, o.lng]));
   s.radius = Math.max(40, Math.min(90, Math.round(nn * 0.45)));
 }
 
