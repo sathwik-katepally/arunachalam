@@ -13,10 +13,10 @@ by auto** with a live GPS map that notices when you reach each of the 8 lingams.
 - Darshan works without the phone (phones may be deposited): "Before you go in" briefing + "Listen to everything".
 - Giri: map + Now/Next card, gentle buzz + chime on arrival, manual "We are here ✓" if GPS is off.
 - Help: call family, I'm lost (meeting point + share location), Tamil phrases for the auto driver, bigger text.
-- Works offline after first open (service worker caches the app and the map around the hill).
+- Works offline after first open (service worker caches the app and every map tile already viewed).
 
 ## Tech
-Static site, no build step: vanilla ES modules + Leaflet 1.9.4 (vendored), CARTO Voyager tiles
-(© OpenStreetMap contributors © CARTO), Noto Sans Telugu (SIL OFL, vendored).
+Static site, no build step: vanilla ES modules + Leaflet 1.9.4 (vendored), OpenStreetMap tiles
+(© OpenStreetMap contributors; light personal use, no bulk prefetch), Noto Sans Telugu (SIL OFL, vendored).
 Content lives in `data/content.js`; sources in `data/SOURCES.md`.
 Bump `VERSION` in `sw.js` on every deploy.

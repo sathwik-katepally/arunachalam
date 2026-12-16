@@ -6,8 +6,10 @@ Coordinates (cross-checked where possible; plus codes decoded locally):
   Kubera N2154075184), Waze live map, Wikimapia (Vayu, Raja Gopuram).
 - Ramana Ashram / Seshadri Ashram: Mappls place pins + plus code 63F4+GMH.
 - Adi Annamalai: plus code 723Q+9W5 (single source, medium confidence).
-- Road shape: fetched on the phone from the OSRM demo server and accepted only if 11.5–17.5 km and
-  within 150 m of every lingam; otherwise a straight outline through the shrines is used.
+- Road shape: OpenStreetMap road data (ODbL) routed with OSRM through the 8 lingams, out-and-back spurs
+  removed, simplified to 4 m: 14.3 km loop via Car Street, Chengam Road and Hill Round Road.
+  Every lingam lies 9–59 m from this road (independent check that the coordinates are on the path).
+- Map tiles: tile.openstreetmap.org (CARTO basemaps now return "API KEY REQUIRED" tiles, so not used).
 
 Temple facts:
 - Timings, ₹50 special darshan, Pournami date: annamalaiyar.hrce.tn.gov.in / tnhrce.gov.in pages.

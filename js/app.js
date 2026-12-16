@@ -2,7 +2,7 @@ import { t, setLang, getLang, esc } from './i18n.js';
 import * as tts from './speech.js';
 import { Tracker, distanceM, formatDistance } from './geo.js';
 import { DARSHAN, STOPS, ROUTE, PHRASES, KNOW } from '../data/content.js';
-import { setRoute, getRoute, project, forward, sliceTo, loadRoad } from './route.js';
+import { setRoute, getRoute, project, forward, sliceTo } from './route.js';
 
 /* ============================== State ============================== */
 const KEY = 'arunGuide.v1';
@@ -456,31 +456,22 @@ function leave(id) {
 
 /* ---------- Map ---------- */
 function reducedMotion() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
-const TILE_URL = 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+// OpenStreetMap's own tiles: free, no key; light personal use with attribution (no bulk prefetch).
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 function initMap() {
   if (map || !window.L) return;
   map = L.map('map', { zoomControl: false, attributionControl: true, tap: true, preferCanvas: false });
   L.tileLayer(TILE_URL, {
-    maxZoom: 19, crossOrigin: true, subdomains: 'a',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>',
+    maxZoom: 19, crossOrigin: true,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
   L.control.zoom({ position: 'topright' }).addTo(map);
   const r0 = getRoute();
   layers.route = L.polyline([...r0, r0[0]], { color: '#5C1A1B', weight: 5, opacity: 0.55, lineJoin: 'round' }).addTo(map);
   layers.done = L.polyline([], { color: '#B34A00', weight: 6, opacity: 0.9 }).addTo(map);
   map.fitBounds(layers.route.getBounds(), { padding: [16, 16] });
-  // Real road shape (once per phone, validated) replaces the straight outline.
-  const wp = ['temple', 'indra', 'agni', 'ramana', 'yama', 'niruthi', 'varuna', 'vayu', 'kubera', 'isanya', 'temple']
-    .map(id => [byId[id].lat, byId[id].lng]);
-  loadRoad(wp, LINGAMS).then(road => {
-    if (!road) return;
-    setRoute(road);
-    computeStopAlong();
-    layers.route.setLatLngs([...road, road[0]]);
-    if (giri.lastFix) updateYou(giri.lastFix);
-    if (route().name === 'giri') updateDistanceOnly();
-  });
+
   layers.markers = {};
   for (const s of STOPS) {
     const m = L.marker([s.lat, s.lng], { icon: markerIcon(s), keyboard: true, title: s.name.en, zIndexOffset: s.kind === 'lingam' ? 500 : 0 })
@@ -489,7 +480,6 @@ function initMap() {
     layers.markers[s.id] = m;
   }
   map.on('dragstart', () => { following = false; });
-  prefetchTiles();
 }
 
 function markerIcon(s) {
@@ -598,43 +588,6 @@ document.addEventListener('visibilitychange', () => {
     if (tracker?.active) requestWakeLock();
   }
 });
-
-/* ---------- Offline map tiles ---------- */
-function lon2tile(lon, z) { return Math.floor(((lon + 180) / 360) * 2 ** z); }
-function lat2tile(lat, z) { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); }
-async function prefetchTiles() {
-  if (state.tilesDone || !navigator.onLine) return;
-  if (navigator.connection?.saveData) return;
-  const r = L.Browser.retina ? '@2x' : '';
-  const urls = new Set();
-  const R = getRoute();
-  const lats = R.map(p => p[0]), lngs = R.map(p => p[1]);
-  const [s, n, w, e] = [Math.min(...lats) - 0.003, Math.max(...lats) + 0.003, Math.min(...lngs) - 0.003, Math.max(...lngs) + 0.003];
-  for (let z = 13; z <= 16; z++) {
-    for (let x = lon2tile(w, z); x <= lon2tile(e, z); x++)
-      for (let y = lat2tile(n, z); y <= lat2tile(s, z); y++) urls.add(tileUrl(z, x, y, r));
-  }
-  // Zoom 17 only along the loop (sample every ~60 m) and around stops.
-  const dense = [];
-  for (let i = 0; i < R.length; i++) {
-    const A = R[i], B = R[(i + 1) % R.length];
-    const n = Math.max(1, Math.ceil(distanceM(A, B) / 60));
-    for (let k = 0; k < n; k++) dense.push([A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n]);
-  }
-  for (const p of [...dense, ...STOPS.map(st => [st.lat, st.lng])]) urls.add(tileUrl(17, lon2tile(p[1], 17), lat2tile(p[0], 17), r));
-  const queue = [...urls];
-  let ok = 0;
-  const worker = async () => {
-    while (queue.length) {
-      const u = queue.shift();
-      try { const res = await fetch(u, { mode: 'cors' }); if (res.ok) ok++; } catch {}
-    }
-  };
-  await new Promise(res => setTimeout(res, 4000)); // let the visible map load first
-  await Promise.all([worker(), worker(), worker()]);
-  if (ok > urls.size * 0.8) { state.tilesDone = true; save(); toast(t('mapSaved'), 3000); }
-}
-function tileUrl(z, x, y, r) { return TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{r}', r); }
 
 /* ============================== Sheets ============================= */
 let sheetOpen = false;

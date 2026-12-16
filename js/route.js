@@ -1,8 +1,6 @@
-// The Girivalam loop as a polyline: projection, distance-along-road,
-// and a one-time fetch of the real road shape (validated, cached).
+// The Girivalam loop as a polyline: projection and distance along the road.
 import { distanceM } from './geo.js';
 
-const ROAD_KEY = 'arunGuide.road.v1';
 let pts = [];
 let cum = [];
 let segLen = [];
@@ -67,64 +65,4 @@ export function sliceTo(along) {
     }
   }
   return out;
-}
-
-/**
- * Try to load the real road shape (OSRM demo server, once per phone, cached).
- * Accepted only if it is a sensible loop: 11.5–17.5 km and passes within 150 m of every lingam.
- */
-export async function loadRoad(waypoints, lingams) {
-  try {
-    const cached = JSON.parse(localStorage.getItem(ROAD_KEY) || 'null');
-    if (cached?.pts?.length > 20) return cached.pts;
-  } catch { /* ignore */ }
-  if (!navigator.onLine) return null;
-  try {
-    const coords = waypoints.map(p => `${p[1].toFixed(5)},${p[0].toFixed(5)}`).join(';');
-    const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&continue_straight=false`;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 12000);
-    const res = await fetch(url, { signal: ctrl.signal });
-    clearTimeout(timer);
-    if (!res.ok) return null;
-    const data = await res.json();
-    const line = data?.routes?.[0]?.geometry?.coordinates;
-    const dist = data?.routes?.[0]?.distance;
-    if (!line || line.length < 20 || !(dist > 11500 && dist < 17500)) return null;
-    const road = simplify(line.map(c => [c[1], c[0]]), 6);
-    // Validate: every lingam must be on (near) this road.
-    const saved = { pts, cum, segLen, LOOP, lat0 };
-    setRoute(road);
-    const ok = lingams.every(s => (project([s.lat, s.lng])?.off ?? 1e9) < 150);
-    ({ pts, cum, segLen, LOOP, lat0 } = saved);
-    if (!ok) return null;
-    try { localStorage.setItem(ROAD_KEY, JSON.stringify({ pts: road, t: Date.now() })); } catch { /* full */ }
-    return road;
-  } catch {
-    return null;
-  }
-}
-
-// Douglas–Peucker in metres (keeps the line light).
-function simplify(points, tol) {
-  if (points.length < 3) return points;
-  const keep = new Uint8Array(points.length);
-  keep[0] = keep[points.length - 1] = 1;
-  const stack = [[0, points.length - 1]];
-  const lat = points[0][0];
-  const X = p => [p[1] * Math.cos(lat * K) * 111320, p[0] * 110540];
-  while (stack.length) {
-    const [a, b] = stack.pop();
-    const A = X(points[a]), B = X(points[b]);
-    let maxD = 0, idx = -1;
-    for (let i = a + 1; i < b; i++) {
-      const P = X(points[i]);
-      const dx = B[0] - A[0], dy = B[1] - A[1];
-      const L = Math.hypot(dx, dy) || 1;
-      const d = Math.abs(dy * P[0] - dx * P[1] + B[0] * A[1] - B[1] * A[0]) / L;
-      if (d > maxD) { maxD = d; idx = i; }
-    }
-    if (maxD > tol && idx > 0) { keep[idx] = 1; stack.push([a, idx], [idx, b]); }
-  }
-  return points.filter((_, i) => keep[i]);
 }

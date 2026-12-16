@@ -1,7 +1,7 @@
 // Offline support. Bump VERSION on every deploy.
-const VERSION = 'v1-2026-12-16b';
+const VERSION = 'v2-2026-12-16a';
 const APP = `app-${VERSION}`;
-const TILES = 'tiles-v1';
+const TILES = 'tiles-osm-v1';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/i18n.js', 'js/speech.js', 'js/geo.js', 'js/route.js',
@@ -17,7 +17,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('app-') && k !== APP).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith('app-') && k !== APP) || k === 'tiles-v1').map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -34,7 +34,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   // Map tiles: cache-first (works offline near the hill).
-  if (url.hostname.endsWith('basemaps.cartocdn.com')) {
+  if (url.hostname === 'tile.openstreetmap.org') {
     e.respondWith(
       caches.open(TILES).then(async c => {
         const hit = await c.match(req.url);
