@@ -2,7 +2,7 @@ import { t, setLang, getLang, esc } from './i18n.js';
 import * as tts from './speech.js';
 import { Tracker, distanceM, formatDistance } from './geo.js';
 import { DARSHAN, STOPS, ROUTE, KNOW } from '../data/content.js';
-import { setRoute, getRoute, project, forward, sliceTo } from './route.js';
+import { setRoute, getRoute, project, forward, sliceTo, loopLength } from './route.js';
 
 /* ============================== State ============================== */
 const KEY = 'arunGuide.v1';
@@ -15,14 +15,19 @@ function load() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
   catch { return { ...DEFAULTS }; }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ } }
+function save() {
+  if (RESETTING) return; // the page is about to reload clean; never write the old state back
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ }
+}
 
 const params = new URLSearchParams(location.search);
-if (params.has('reset')) {
+const RESETTING = params.has('reset');
+if (RESETTING) {
   try { localStorage.removeItem(KEY); } catch {}
   navigator.serviceWorker?.getRegistrations?.().then(rs => rs.forEach(r => r.unregister()));
   if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
-  location.replace(location.pathname);
+  const lang = params.get('lang');
+  location.replace(location.pathname + (lang ? `?lang=${encodeURIComponent(lang)}` : '') + location.hash);
 }
 if (params.get('lang') === 'te' || params.get('lang') === 'en') { state.lang = params.get('lang'); save(); }
 
@@ -58,6 +63,8 @@ function applyScale() {
 }
 let toastTimer;
 function hideToast() { clearTimeout(toastTimer); $('#toast').classList.remove('show'); }
+let pendingToast = null;
+function toastAfterRender(msg, ms) { pendingToast = [msg, ms]; }
 function toast(msg, ms = 6000) {
   const el = $('#toast');
   el.textContent = msg;
@@ -115,6 +122,17 @@ function chime() {
 }
 function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {} }
 
+/* Every replacement of the screen or sheet bumps uiGen (used by the tap guard) and re-measures
+   the bottom bar so content can always scroll clear of it. */
+let uiGen = 0;
+function syncActionbar() {
+  const ab = view.querySelector('.actionbar');
+  document.documentElement.style.setProperty('--ab-h', `${ab ? ab.offsetHeight : 0}px`);
+}
+new MutationObserver(() => { uiGen++; syncActionbar(); }).observe(view, { childList: true });
+new MutationObserver(() => { uiGen++; }).observe(document.getElementById('sheet'), { childList: true });
+window.addEventListener('resize', syncActionbar);
+
 /* ============================== Router ============================= */
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
@@ -122,7 +140,7 @@ function route() {
   return { name: name || 'home', arg };
 }
 function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
-window.addEventListener('hashchange', () => { closeSheet(true); tts.stop(); hideToast(); render(); });
+window.addEventListener('hashchange', () => { closeSheet(true); tts.stop(); hideToast(); render(); window.scrollTo(0, 0); });
 
 let ui = { more: false, story: false };
 
@@ -138,6 +156,7 @@ function render() {
   else if (r.name === 'darshan') renderDarshan(parseInt(r.arg || state.darshanStep || 0, 10) || 0);
   else if (r.name === 'giri') renderGiri();
   else renderHome();
+  if (pendingToast) { const [m, ms] = pendingToast; pendingToast = null; toast(m, ms); }
 }
 
 function setTop(title, sub = '') { $('#top-title').textContent = title; $('#top-sub').textContent = sub; }
@@ -179,7 +198,7 @@ function renderHome() {
     ? `<button class="btn primary" data-action="go-darshan">${darshanStarted ? t('continue') : t('startDarshan')} →</button>`
     : cur === 2
       ? `<button class="btn primary" data-action="go-giri">${giriStarted ? t('continue') : t('startGiri')} →</button>`
-      : `<button class="btn primary" data-action="go-giri">${t('giri')} 🪔</button>`;
+      : '';
   view.innerHTML = `
     <div class="greet"><div class="om-small" aria-hidden="true">ॐ</div><h1>${t('om')}</h1></div>
     <p class="intro">${t('homeIntro')}</p>
@@ -196,8 +215,9 @@ function renderHome() {
       <summary>${t('goodToKnow')}</summary>
       <ul>${KNOW.map(k => `<li>${esc(L2(k))}</li>`).join('')}</ul>
     </details>
+    ${cur === 0 ? `<p class="all-done">🙏 ${t('allDone')}</p>` : ''}
     <button class="lang-pill" data-action="toggle-lang">${t('switchLang')}</button>
-    ${actionbar(primary)}`;
+    ${primary ? actionbar(primary) : ''}`;
 }
 
 /* ============================== Darshan ============================ */
@@ -209,6 +229,9 @@ function stepText(s, withL1) {
   if (withL1) parts.push(...list(s.l1));
   return parts.join(' ');
 }
+// Names with a very long single word (e.g. "Arunachaleswarar") get a smaller size instead of breaking mid-word.
+const longName = name => name.split(/\s+/).some(w => w.length > 13) || name.length > 22 ? 'long' : '';
+const backBtn = n => `<button class="btn back" data-action="darshan-step" data-n="${n}" aria-label="${t('back')}"><span aria-hidden="true">←</span></button>`;
 const prayLine = s => s.pray ? `<p class="pray"><span aria-hidden="true">🙏</span> ${esc(L2(s.pray))}</p>` : '';
 
 function renderDarshan(n) {
@@ -219,7 +242,7 @@ function renderDarshan(n) {
   setLamps(DN, i => i < n - 1 || state.darshanDone, n - 1);
 
   if (n === 0) {
-    regSpeak('all', [t('beforeInText'), ...DARSHAN.map((s, i) => `${i + 1}. ${stepText(s, true)}`), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
+    regSpeak('all', [t('beforeInText'), ...DARSHAN.map(s => stepText(s, true)), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
     view.innerHTML = `
       <h2 style="font-size:1.4rem;margin-top:4px">${t('beforeIn')}</h2>
       <p>${t('beforeInText')}</p>
@@ -235,7 +258,7 @@ function renderDarshan(n) {
   }
 
   if (n === DN + 1) {
-    regSpeak('fin', [t('readyTitle'), t('readyText'), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
+    regSpeak('fin', [t('readyTitle') + '.', t('readyText'), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
     view.innerHTML = `
       <h1 class="ready-h">${t('readyTitle')} 🙏</h1>
       <p>${t('readyText')}</p>
@@ -248,7 +271,7 @@ function renderDarshan(n) {
         </ol>
       </div>
       ${listenBtn('fin')}
-      ${actionbar(`<button class="btn ghost" data-action="darshan-step" data-n="${DN}">← ${t('back')}</button>
+      ${actionbar(`${backBtn(DN)}
         <button class="btn primary" data-action="darshan-done">${t('darshanFinished')}</button>`)}`;
     return;
   }
@@ -257,18 +280,16 @@ function renderDarshan(n) {
   regSpeak('l0', stepText(s, ui.more));
   if (s.l2) regSpeak('l2', L2(s.l2));
   view.innerHTML = `
-    <article class="card" aria-live="polite">
-      <div class="place-icon" aria-hidden="true">${s.icon}</div>
-      <h2 class="place-name">${esc(L2(s.title))}</h2>
+    <article class="card step-card-d" aria-live="polite">
+      <div class="giri-head ${longName(L2(s.title)) ? 'wrap' : ''}"><span class="badge extra" aria-hidden="true">${s.icon}</span>
+        <div style="flex:1;min-width:0"><h2 class="${longName(L2(s.title))}">${esc(L2(s.title))}</h2></div>
+        <button class="icon-btn listen-round" data-action="speak" data-speak="l0" aria-label="${t('listen')}">🔊</button></div>
       <p class="l0">${esc(L2(s.l0))}</p>
       ${prayLine(s)}
-      <div class="row">
-        ${listenBtn('l0')}
-        <button class="btn" data-action="more" aria-expanded="${ui.more}">${ui.more ? t('less') + ' ▴' : t('more') + ' ▾'}</button>
-      </div>
+      <button class="btn block more-btn" data-action="more" aria-expanded="${ui.more}">${ui.more ? t('less') + ' ▴' : t('more') + ' ▾'}</button>
       ${ui.more ? moreBlock(s) : ''}
     </article>
-    ${actionbar(`<button class="btn ghost" data-action="darshan-step" data-n="${n - 1}">← ${t('back')}</button>
+    ${actionbar(`${backBtn(n - 1)}
       <button class="btn primary" data-action="darshan-step" data-n="${n + 1}">${t('next')} →</button>`)}`;
   if (!state.hints.listenTip) { state.hints.listenTip = 1; save(); toast(t('listenTip'), 6000); }
 }
@@ -326,6 +347,9 @@ function distanceToText(id) {
     const here = giri.lastFix.here;
     const pr = project(here);
     d = pr && pr.off < 400 ? forward(pr.along, s.along) : distanceM(here, [s.lat, s.lng]);
+    // "Ahead by more than half the loop" really means just passed it (or GPS noise near it):
+    // a straight-line distance is the honest answer, never "14 km".
+    if (d > loopLength() / 2) d = distanceM(here, [s.lat, s.lng]);
   } else {
     // No GPS: distance from the previous lingam (or the temple) along the road.
     const idx = LINGAMS.indexOf(s);
@@ -347,7 +371,7 @@ function cardHead(s) {
   const num = stopNum(s);
   const badge = num ? `<span class="badge">${num}</span>` : `<span class="badge extra" aria-hidden="true">${s.icon}</span>`;
   const meta = [s.dir ? L2(s.dir) : '', s.kind !== 'lingam' && s.id !== 'temple' ? t('optional') : ''].filter(Boolean).join(' · ');
-  return `<div class="giri-head">${badge}<div style="flex:1;min-width:0"><h2>${esc(L2(s.name))}</h2>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</div>
+  return `<div class="giri-head ${longName(L2(s.name)) ? 'wrap' : ''}">${badge}<div style="flex:1;min-width:0"><h2 class="${longName(L2(s.name))}">${esc(L2(s.name))}</h2>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}</div>
     <button class="icon-btn listen-round" data-action="speak" data-speak="l0" aria-label="${t('listen')}">🔊</button></div>`;
 }
 
@@ -395,10 +419,13 @@ function renderCard() {
       : s.id === 'temple'
         ? `<button class="btn primary" data-action="giri-finish">${t('giriDone')} 🙏</button>`
         : `<button class="btn primary" data-action="giri-continue">${t('continueRide')}</button>`;
+  } else if (giri.mode === 'preview') {
+    primary = `<button class="btn primary" data-action="giri-continue">← ${t('backToRoute')}</button>`;
   } else {
     primary = `<button class="btn primary" data-action="giri-here" data-id="${s.id}">${t('weAreHere')}</button>`;
   }
-  const back = giri.mode === 'preview' ? `<button class="btn ghost" data-action="giri-continue">← ${t('back')}</button>` : '';
+  const near = !reached && giri.mode === 'onway' && giri.nearby && byId[giri.nearby]
+    ? `<button class="nearby-chip" data-action="focus" data-id="${giri.nearby}" data-mode="preview">📍 ${t('nearbyNow')}: <b>${esc(L2(byId[giri.nearby].name))}</b> →</button>` : '';
 
   const undo = reached && isLingam && state.visited[s.id] ? `<button class="btn ghost block small" data-action="undo" data-id="${s.id}">${t('markUndo')}</button>` : '';
 
@@ -408,15 +435,16 @@ function renderCard() {
       ${cardHead(s)}
       ${reached && isLingam ? `<p class="arrived">${t('arrivedLine')}</p>` : ''}
       ${showPray ? prayLine(s) : ''}
+      ${near}
       <p class="l0">${esc(l0)}</p>
+      ${nextLine}
+      ${gpsBanner()}
       <button class="btn block more-btn" data-action="more" aria-expanded="${ui.more}">${ui.more ? t('less') + ' ▴' : t('more') + ' ▾'}</button>
       ${ui.more ? moreBlock(s) : ''}
-      ${nextLine}
-      ${onway}
-      ${gpsBanner()}
+      ${near ? '' : onway}
       ${undo}
     </article>
-    ${actionbar(`${back}${primary}`)}`;
+    ${actionbar(primary)}`;
   updateMarkers();
 }
 
@@ -427,6 +455,7 @@ function nextTargetAfter(id) {
 
 function setFocus(id, mode) {
   giri.focus = id; giri.mode = mode; ui.more = false; ui.story = false;
+  hideToast();
   document.body.classList.remove('sheet-more');
   document.body.classList.toggle('giri-reached', mode === 'reached');
   setTimeout(() => map?.invalidateSize(), 300);
@@ -434,12 +463,20 @@ function setFocus(id, mode) {
   renderGiri();
   const s = byId[id];
   if (map && s && mode !== 'onway') map.panTo([s.lat, s.lng], { animate: !reducedMotion() });
+  else if (mode === 'onway' && following) setTimeout(() => frameYouAndTarget(true), 320);
 }
 
 function arrive(id, manual = false) {
   const s = byId[id];
   if (!s) return;
   if (id === 'temple' && giriCount() < 8 && !manual) return; // passing the temple at the start: ignore
+  // GPS coming back to a lingam already done (parked next door, reload nearby): no buzz, no card change.
+  if (!manual && s.kind === 'lingam' && state.visited[id]) return;
+  // Passing an optional ashram/temple: show a small "nearby" chip, keep the card on the next lingam.
+  if (!manual && s.kind === 'extra') {
+    if (giri.mode === 'reached' && byId[giri.focus]?.kind !== 'extra') return;
+    giri.nearby = id; renderCardSoft(); return;
+  }
   if (s.kind === 'lingam' && !state.visited[id]) { state.visited[id] = Date.now(); save(); }
   if (s.kind !== 'extra') {
     if (navigator.vibrate) navigator.vibrate(200);
@@ -452,7 +489,8 @@ function arrive(id, manual = false) {
 }
 
 function leave(id) {
-  if (giri.focus === id && giri.mode === 'reached') setFocus(nextTarget(), 'onway');
+  if (giri.nearby === id) { giri.nearby = null; renderCardSoft(); }
+  if (giri.focus === id && (giri.mode === 'reached' || byId[id]?.kind === 'extra')) setFocus(nextTarget(), 'onway');
 }
 
 /* ---------- Map ---------- */
@@ -467,7 +505,6 @@ function initMap() {
     maxZoom: 19, crossOrigin: true,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
-  L.control.zoom({ position: 'topright' }).addTo(map);
   const r0 = getRoute();
   layers.route = L.polyline([...r0, r0[0]], { color: '#5C1A1B', weight: 5, opacity: 0.55, lineJoin: 'round' }).addTo(map);
   layers.done = L.polyline([], { color: '#B34A00', weight: 6, opacity: 0.9 }).addTo(map);
@@ -499,17 +536,24 @@ function updateMarkers() {
   for (const s of STOPS) layers.markers[s.id]?.setIcon(markerIcon(s));
 }
 
+// Keep the blue dot and the stop we are heading to on screen; only move the map when one leaves it.
+function frameYouAndTarget(force) {
+  if (!map || !giri.lastFix) return;
+  const s = byId[giri.focus] || byId[nextTarget()];
+  const b = L.latLngBounds([giri.lastFix.here, [s.lat, s.lng]]);
+  if (force || !map.getBounds().pad(-0.08).contains(b)) map.fitBounds(b, { padding: [36, 36], maxZoom: 16, animate: !reducedMotion() });
+}
 function updateYou(fix) {
   if (!map) return;
   const { here, accuracy } = fix;
   if (!layers.you) {
     layers.acc = L.circle(here, { radius: accuracy, color: '#1A73E8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
     layers.you = L.circleMarker(here, { radius: 9, color: '#fff', weight: 3, fillColor: '#1A73E8', fillOpacity: 1, interactive: false }).addTo(map);
-    map.setView(here, Math.max(map.getZoom(), 16), { animate: !reducedMotion() });
+    frameYouAndTarget(true);
   } else {
     layers.you.setLatLng(here);
     layers.acc.setLatLng(here).setRadius(Math.min(accuracy, 500));
-    if (following) map.panTo(here, { animate: !reducedMotion() });
+    if (following) frameYouAndTarget(false);
   }
   // Colour the part of the loop already covered (from the temple to here).
   if (layers.done && giriCount() > 0) {
@@ -526,7 +570,7 @@ async function maybeStartGps() {
   try { perm = (await navigator.permissions?.query({ name: 'geolocation' }))?.state; } catch {}
   if (perm === 'granted' || state.gps === 'on') { startGps(); return; }
   if (perm === 'denied') { giri.gpsState = 'denied'; renderCardSoft(); return; }
-  if (!state.hints.locAsked) openLocAsk();
+  if (!state.hints.locAsked && !giri.askedThisVisit) openLocAsk();
 }
 
 function startGps() {
@@ -549,8 +593,8 @@ function startGps() {
       if (err.code === 1 || err.code === 'unsupported') {
         giri.gpsState = 'denied'; state.gps = 'off'; save(); tracker?.stop();
         if (/iphone|ipad/i.test(navigator.userAgent)) toast(t('locIosHint'), 10000);
-      } else if (giri.gpsState !== 'on') giri.gpsState = 'waiting';
-      renderCardSoft();
+        renderCardSoft();
+      } else if (giri.gpsState !== 'on' && giri.gpsState !== 'waiting') { giri.gpsState = 'waiting'; renderCardSoft(); }
     },
   });
   tracker.start();
@@ -570,6 +614,7 @@ function updateDistanceOnly() {
 }
 
 function leaveGiri() {
+  giri.askedThisVisit = false;
   if (tracker?.active) tracker.stop();
   releaseWakeLock();
 }
@@ -617,10 +662,8 @@ function openHelp() {
       ${fam
         ? `<a class="btn" href="tel:${esc(fam)}"><span class="ico">📞</span><span>${t('callFamily')}<small>${esc(fam)}</small></span></a>`
         : `<button class="btn" data-action="set-family"><span class="ico">📞</span><span>${t('callFamily')}<small>${t('callFamilySet')}</small></span></button>`}
-      <div class="row">
-        <button class="btn" data-action="scale"><span class="ico">A+</span> ${t('biggerText')}</button>
-        <button class="btn" data-action="toggle-lang">${t('switchLang')}</button>
-      </div>
+      <button class="btn" data-action="scale"><span class="ico">A+</span><span>${t('biggerText')} (${state.scale + 1}/3)</span></button>
+      <button class="btn" data-action="toggle-lang"><span class="ico">🌐</span><span>${t('switchLang')}</span></button>
       <p class="muted small" style="text-align:center;margin:6px 0 0">${t('emergency')}</p>
       ${fam ? `<button class="btn ghost small" data-action="set-family">${t('callFamilySet')}</button>` : ''}
       <button class="btn ghost small" data-action="reset">${t('resetAll')}</button>
@@ -628,24 +671,29 @@ function openHelp() {
 }
 
 function openLocAsk() {
-  state.hints.locAsked = 1; save();
+  giri.askedThisVisit = true;
   openSheet(`
-    <div style="text-align:center;font-size:3rem" aria-hidden="true">📍</div>
-    <h2 class="sheet-title" style="text-align:center">${t('giriIntroTitle')}</h2>
+    <h2 class="sheet-title">📍 ${t('giriIntroTitle')}</h2>
     <p>${t('giriIntro')}</p>
-    <p class="card" style="background:var(--now)">${t('locAsk')}</p>
-    <p class="muted small">${t('vibrateNote')}</p>
-    <div class="sheet-list">
+    <p class="card" style="background:var(--now)">${t('locAsk')} ${t('vibrateNote')}</p>
+    <div class="sheet-list sheet-actions">
       <button class="btn primary" data-action="gps-yes">${t('locOk')}</button>
       <button class="btn ghost" data-action="gps-no">${t('locSkip')}</button>
     </div>`);
 }
 
 /* ============================== Events ============================= */
+let lastActionAt = 0, uiGenAtAction = -1;
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
+  // A shaky double tap must not also press the button that appears in the same place next.
+  const now = Date.now();
+  const sinceLast = now - lastActionAt;
+  lastActionAt = now; // a burst of taps stays blocked until the finger pauses
+  if (sinceLast < (window.__tapGuardMs ?? 650) && uiGen !== uiGenAtAction) return;
   unlockAudio();
+  uiGenAtAction = uiGen; // if the screen changes after this tap, a quick second tap is a ghost
   const a = el.dataset.action;
   switch (a) {
     case 'lang': state.lang = el.dataset.lang; save(); go('#/'); render(); break;
@@ -655,8 +703,9 @@ document.addEventListener('click', e => {
     case 'close-sheet': closeSheet(); break;
     case 'go-darshan': ui = { more: false, story: false }; go(`#/darshan/${state.darshanDone ? 0 : state.darshanStep}`); break;
     case 'darshan-done':
+      if (state.darshanDone) { go('#/'); break; }
       state.darshanDone = true; state.darshanStep = DN + 1; save(); tts.stop();
-      ui = { more: false, story: false }; go('#/'); toast(t('darshanDone'), 4000);
+      ui = { more: false, story: false }; toastAfterRender(t('darshanDone'), 4000); go('#/');
       break;
     case 'darshan-step': ui = { more: false, story: false }; tts.stop(); go(`#/darshan/${el.dataset.n}`); window.scrollTo(0, 0); break;
     case 'go-giri': ui = { more: false, story: false }; go('#/giri'); break;
@@ -666,12 +715,26 @@ document.addEventListener('click', e => {
       document.body.classList.toggle('sheet-more', ui.more && route().name === 'giri');
       route().name === 'giri' ? renderCard() : render();
       setTimeout(() => map?.invalidateSize(), 300);
+      if (ui.more) requestAnimationFrame(() => $('.l1')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' }));
       break;
-    case 'story': ui.story = true; route().name === 'giri' ? renderCard() : render(); break;
+    case 'story':
+      ui.story = true; route().name === 'giri' ? renderCard() : render();
+      requestAnimationFrame(() => $('.l2')?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }));
+      break;
     case 'focus': setFocus(el.dataset.id, el.dataset.mode || (el.dataset.id === nextTarget() ? 'onway' : 'preview')); break;
-    case 'giri-here': arrive(el.dataset.id, true); break;
+    case 'giri-here': {
+      const id = el.dataset.id, s = byId[id];
+      if (giri.mode === 'reached' && giri.focus === id) break; // already here
+      const fx = giri.lastFix;
+      if (s && fx && fx.accuracy < 100 && Date.now() - fx.t < 60000) {
+        const d = distanceM(fx.here, [s.lat, s.lng]);
+        if (d > Math.max(150, (s.radius || 90) + fx.accuracy + 40) && !confirm(t('farConfirm', { d: formatDistance(d, getLang()), place: L2(s.name) }))) break;
+      }
+      arrive(id, true); break;
+    }
     case 'giri-done': {
       const id = el.dataset.id;
+      if (giri.mode !== 'reached' || giri.focus !== id) break;
       if (!state.visited[id]) { state.visited[id] = Date.now(); save(); }
       if (tracker) tracker.current = id; // don't re-trigger while still standing here
       setFocus(nextTarget(), 'onway');
@@ -687,12 +750,16 @@ document.addEventListener('click', e => {
       else if (state.gps !== 'on') openLocAsk();
       else if (layers.route) map.fitBounds(layers.route.getBounds());
       break;
-    case 'gps-yes': closeSheet(); startGps(); break;
-    case 'gps-no': state.gps = 'off'; save(); giri.gpsState = 'off'; closeSheet(); renderCardSoft(); break;
-    case 'scale': state.scale = (state.scale + 1) % 3; save(); applyScale(); setTimeout(() => map?.invalidateSize(), 100); break;
+    case 'gps-yes': state.hints.locAsked = 1; save(); closeSheet(); startGps(); break;
+    case 'gps-no': state.hints.locAsked = 1; state.gps = 'off'; save(); giri.gpsState = 'off'; closeSheet(); renderCardSoft(); break;
+    case 'scale': state.scale = (state.scale + 1) % 3; save(); applyScale(); syncActionbar(); openHelp(); setTimeout(() => map?.invalidateSize(), 100); break;
     case 'set-family': {
       const v = prompt(t('enterNumber'), state.family || '');
-      if (v !== null) { state.family = v.replace(/[^\d+]/g, ''); save(); toast(t('saved'), 2500); openHelp(); }
+      if (v !== null) {
+        const num = v.replace(/[^\d+]/g, '');
+        if (num.replace(/\D/g, '').length < 10) { openHelp(); toast(t('badNumber'), 4000); break; }
+        state.family = num; save(); openHelp(); toast(t('saved'), 2500);
+      }
       break;
     }
     case 'reset':
@@ -700,15 +767,16 @@ document.addEventListener('click', e => {
         const keep = { lang: state.lang, family: state.family, scale: state.scale, gps: state.gps, tilesDone: state.tilesDone };
         Object.assign(state, DEFAULTS, keep, { visited: {}, hints: { locAsked: 1 } }); save();
         giri = { focus: null, mode: 'onway', lastFix: giri.lastFix, gpsState: giri.gpsState };
-        closeSheet(); go('#/');
+        closeSheet(true);
+        history.replaceState(null, '', location.pathname + location.search + '#/');
+        render();
       }
       break;
   }
 });
 
 /* ============================== Boot =============================== */
-applyScale();
-render();
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if (!RESETTING) { applyScale(); render(); }
+if (!RESETTING && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

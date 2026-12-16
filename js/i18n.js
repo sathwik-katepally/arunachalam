@@ -27,9 +27,9 @@ export const UI = {
 
   listen: { te: 'వినండి', en: 'Listen' },
   stopListen: { te: 'ఆపండి', en: 'Stop' },
-  listenTip: { te: '🔊 "వినండి" నొక్కితే, ఫోన్ చదివి వినిపిస్తుంది.', en: '🔊 Tap "Listen" and the phone reads it aloud.' },
-  more: { te: 'మరింత', en: 'More' },
-  less: { te: 'తగ్గించు', en: 'Less' },
+  listenTip: { te: '🔊 బటన్ నొక్కితే, ఫోన్ చదివి వినిపిస్తుంది.', en: 'Tap 🔊 and the phone reads it aloud.' },
+  more: { te: 'ఇంకా చదవండి', en: 'Read more' },
+  less: { te: 'మూసేయండి', en: 'Less' },
   story: { te: 'కథ', en: 'Story' },
   next: { te: 'తర్వాత', en: 'Next' },
   back: { te: 'వెనక్కి', en: 'Back' },
@@ -54,7 +54,7 @@ export const UI = {
     te: 'ఫోన్ బయటే ఉంటుంది. లోపల మనసంతా స్వామి మీదే. దర్శనం అయ్యాక, ఈ బటన్ నొక్కండి.',
     en: 'The phone stays outside. Inside, keep your mind on the Lord. After darshan, tap the button below.',
   },
-  darshanFinished: { te: 'దర్శనం అయిపోయింది ✓', en: 'Darshan done ✓' },
+  darshanFinished: { te: 'దర్శనం అయింది ✓', en: 'Darshan done ✓' },
 
   giriIntroTitle: { te: 'కొండ చుట్టూ ప్రదక్షిణ', en: 'Around the holy hill' },
   giriIntro: {
@@ -86,14 +86,20 @@ export const UI = {
   goingTo: { te: 'వెళ్తున్నది', en: 'Going to' },
   arrivedLine: { te: 'ఆటో దిగి, దండం పెట్టుకోండి:', en: 'Get down and pray:' },
   weAreHere: { te: 'ఇక్కడ ఉన్నాం ✓', en: 'We are here ✓' },
-  doneNext: { te: 'అయిపోయింది → తర్వాతి చోటు', en: 'Done → next stop' },
+  doneNext: { te: 'దర్శనం అయింది → ముందుకు', en: 'Done → next stop' },
   continueRide: { te: 'ప్రయాణం కొనసాగించండి →', en: 'Continue the ride →' },
   nextIs: { te: 'తర్వాత', en: 'Next' },
   about: { te: 'సుమారు', en: 'about' },
   alongWay: { te: 'దారిలో (కావాలంటే):', en: 'On the way (optional):' },
   optional: { te: 'కావాలంటే', en: 'Optional' },
   countDone: { te: '🙏 8 లో {n} అయ్యాయి', en: '🙏 {n} of 8 done' },
-  backToTemple: { te: 'తిరిగి గుడికి', en: 'Back to the temple' },
+  backToRoute: { te: 'దారికి తిరిగి', en: 'Back to the route' },
+  nearbyNow: { te: 'దగ్గరలో', en: 'Nearby' },
+  farConfirm: {
+    te: '{place} ఇంకా సుమారు {d} దూరంలో ఉన్నట్టు ఉంది. అయినా "చేరుకున్నాం" అని గుర్తు పెట్టాలా?',
+    en: '{place} still seems about {d} away. Mark it as reached anyway?',
+  },
+  allDone: { te: 'దర్శనం, గిరి ప్రదక్షిణ — రెండూ పూర్తయ్యాయి. అరుణాచలేశ్వరుడి ఆశీస్సులు మీ కుటుంబానికి ఉండాలి.', en: 'Darshan and Giri Pradakshina are both complete. May Arunachaleswara bless your family.' },
   giriDone: { te: 'గిరి ప్రదక్షిణ పూర్తయింది', en: 'Giri Pradakshina complete' },
   giriDoneText: {
     te: '8 లింగాలూ దర్శించారు. అరుణాచలేశ్వరుడి ఆశీస్సులు మీ కుటుంబానికి ఉండాలి 🙏',
@@ -102,7 +108,7 @@ export const UI = {
   close: { te: 'మూసేయండి', en: 'Close' },
   markUndo: { te: 'పొరపాటా? తీసేయండి', en: 'Mistake? Undo' },
   mapSaved: { te: 'మ్యాప్ ఫోన్‌లో సేవ్ అయింది ✓', en: 'Map saved on phone ✓' },
-  vibrateNote: { te: 'చేరుకోగానే ఫోన్ కొంచెం వణుకుతుంది.', en: 'The phone will buzz gently when you arrive.' },
+  vibrateNote: { te: 'చేరుకోగానే ఫోన్ వైబ్రేట్ అవుతుంది.', en: 'The phone will buzz gently when you arrive.' },
 
   // Help sheet
   callFamily: { te: 'కుటుంబానికి ఫోన్', en: 'Call family' },
@@ -117,7 +123,8 @@ export const UI = {
   noSpeech: { te: 'ఈ ఫోన్‌లో వినిపించే సౌకర్యం లేదు.', en: 'This phone cannot read aloud.' },
   copied: { te: 'కాపీ అయింది ✓', en: 'Copied ✓' },
   saved: { te: 'సేవ్ అయింది ✓', en: 'Saved ✓' },
-  resetAll: { te: 'మళ్ళీ మొదటి నుంచి (అన్నీ తుడిచేయి)', en: 'Start over (clear everything)' },
+  badNumber: { te: 'నంబర్ సరిగ్గా లేదు — 10 అంకెలు ఉండాలి.', en: 'That number does not look right — it needs 10 digits.' },
+  resetAll: { te: 'మళ్ళీ మొదటి నుంచి (అన్నీ తీసేయండి)', en: 'Start over (clear everything)' },
   resetConfirm: { te: 'అన్నీ మొదటి నుంచి మొదలుపెట్టాలా?', en: 'Start everything from the beginning?' },
 };
 

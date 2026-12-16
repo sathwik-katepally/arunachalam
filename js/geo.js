@@ -63,12 +63,14 @@ export class Tracker {
     const here = [latitude, longitude];
     const t = pos.timestamp || Date.now();
 
+    // A vague fix (≥100 m) while a good one is fresh adds nothing but jitter: ignore it.
+    if (accuracy >= 100 && this.lastGood && t - this.lastGood.t < 30000) return;
     // Drop impossible jumps (> ~120 km/h beyond the fixes' own error), but never get stuck:
     // after 3 rejections in a row, trust the new position.
     if (this.lastGood && accuracy < 100) {
       const dt = Math.max(1, (t - this.lastGood.t) / 1000);
       const allowed = 33 * dt + accuracy + this.lastGood.accuracy;
-      if (dt < 60 && distanceM(this.lastGood.here, here) > allowed && this.rejects < 3) {
+      if (distanceM(this.lastGood.here, here) > allowed && this.rejects < 3) {
         this.rejects++;
         return;
       }
@@ -101,8 +103,11 @@ export class Tracker {
     const pref = this.prefer();
     inside.sort((a, b) => a.r - b.r);
     const pick = inside.find(c => c.s.id === pref) || inside[0];
+    // Sticky: while still inside the stop we are at, only the stop we are heading to can take over.
+    if (this.current && pick.s.id !== pref && inside.some(c => c.s.id === this.current)) { this.candidate = null; return; }
     if (pick.s.id === this.current) { this.candidate = null; return; }
-    if (this.candidate === pick.s.id || accuracy <= 20) {
+    // One very precise fix is enough only for the stop we are heading to; anything else needs 2.
+    if (this.candidate === pick.s.id || (accuracy <= 20 && pick.s.id === pref)) {
       if (this.current && this.current !== pick.s.id) this.onLeave?.(this.current);
       this.current = pick.s.id;
       this.candidate = null;
