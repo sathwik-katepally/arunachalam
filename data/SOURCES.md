@@ -11,6 +11,15 @@ Coordinates (cross-checked where possible; plus codes decoded locally):
   Every lingam lies 9–59 m from this road (independent check that the coordinates are on the path).
 - Map tiles: tile.openstreetmap.org (CARTO basemaps now return "API KEY REQUIRED" tiles, so not used).
 
+Fact-check pass 2 (direct reads of Wikipedia + official Ramana ashram sites; HR&CE sites unreachable from abroad):
+- Confirmed: Raja Gopuram 66 m/11 tiers, Krishnadevaraya→Sevappa Nayak (W: Arunachalesvara_Temple), 25 acres,
+  1000-pillar hall (Vijayanagara), Ramana 1 Sep 1896 + Pathala Lingam (gururamana.org/Bhagavan/at-arunachala),
+  Vallala gopuram (Veera Ballala III), Pancha Bhuta list incl. Srikalahasti, Apithakuchambal shrine in 2nd precinct,
+  Ramana Ashram hours + samadhi hall 11–2 (sriramanamaharshi.org/Ashram/ashram-at-a-glance).
+- Corrected: phones must be switched off inside since mid-Oct 2026 (dtnext.in, theprint.in); hours now
+  "about 5:30–12:30 & 3:30–9:30, ask at the gate"; ₹50 marked "usually"; Pathala Lingam corner removed
+  (sources disagree); "Gopura Ganapathi" removed (no source); Kili Gopuram age marked "believed".
+
 Temple facts:
 - Timings, ₹50 special darshan, Pournami date: annamalaiyar.hrce.tn.gov.in / tnhrce.gov.in pages.
 - Phone deposit rule (52 temples, Sep 2026): organiser.org, deccanchronicle.com, dtnext.in.

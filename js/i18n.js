@@ -38,8 +38,8 @@ export const UI = {
 
   beforeIn: { te: 'లోపలికి వెళ్ళే ముందు', en: 'Before you go in' },
   beforeInText: {
-    te: 'లోపల ఫోన్ బయట పెట్టాల్సి రావచ్చు. అందుకే ఇప్పుడే ఒకసారి వినండి.',
-    en: 'You may have to keep your phone outside. So listen once now.',
+    te: 'గుడి లోపల ఫోన్ స్విచ్ ఆఫ్ చేయాలి. అందుకే ఇప్పుడే ఒకసారి అంతా వినండి.',
+    en: 'Inside the temple, phones must be switched off. So listen to everything once now.',
   },
   listenAll: { te: 'అంతా వినండి (3 నిమిషాలు)', en: 'Listen to everything (3 min)' },
   remember3: { te: '3 విషయాలు గుర్తుంచుకోండి', en: 'Remember 3 things' },

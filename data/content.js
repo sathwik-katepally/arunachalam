@@ -10,12 +10,12 @@ export const DARSHAN = [
     l1: {
       te: ['ఎత్తు సుమారు 217 అడుగులు, 11 అంతస్తులు. దేశంలోనే అతి ఎత్తైన గోపురాల్లో ఒకటి.',
         'దీన్ని మొదలుపెట్టింది మన శ్రీకృష్ణదేవరాయలు. తంజావూరు రాజు సేవప్ప నాయకుడు పూర్తి చేశారు.',
-        'లోపలికి రాగానే గోపుర గణపతి ఉంటారు — ముందు ఆయనకి దండం.'],
+        'లోపల కనిపించే మొదటి వినాయకుడికి ముందు దండం పెట్టుకోండి.'],
       en: ['About 217 ft tall with 11 tiers — one of the tallest temple towers in India.',
         'It was started by Sri Krishnadevaraya and finished by Sevappa Nayak of Thanjavur.',
-        'Just inside is Gopura Ganapathi — greet him first.'],
+        'Greet Ganesha first, at the first Ganesha shrine you see.'],
     },
-    tip: { te: 'చెప్పులు స్టాండ్‌లో వదలండి. స్పెషల్ దర్శనం లైన్ ఉత్తర గోపురం వైపు ఉండొచ్చు — అప్పుడు ఈ వరుస కొంచెం మారుతుంది. పర్వాలేదు, "తర్వాత" నొక్కుతూ వెళ్ళండి.', en: 'Leave footwear at the stand. The special darshan line may start at the north tower — then this order changes a little. That is fine, just keep tapping "Next".' },
+    tip: { te: 'చెప్పులు స్టాండ్‌లో వదలండి. ఫోన్ స్విచ్ ఆఫ్ చేయండి. స్పెషల్ దర్శనం లైన్ ఉత్తర గోపురం వైపు ఉండొచ్చు — అప్పుడు ఈ వరుస కొంచెం మారుతుంది. పర్వాలేదు, "తర్వాత" నొక్కుతూ వెళ్ళండి.', en: 'Leave footwear at the stand. Switch your phone off. The special darshan line may start at the north tower — then this order changes a little. That is fine, just keep tapping "Next".' },
     l2: {
       te: 'శ్రీకృష్ణదేవరాయలు (1509–1529) విజయనగర చక్రవర్తి. "దేశ భాషలందు తెలుగు లెస్స" అని చెప్పిన తెలుగు ప్రేమికుడు. ఆయన కాలంలోనే ఈ గోపురం కట్టడం మొదలైంది.\nఈ గుడి మొత్తం సుమారు 25 ఎకరాలు — చాలా పెద్దది. అందుకే నెమ్మదిగా, మధ్యమధ్యలో కూర్చుంటూ నడవండి.',
       en: 'Sri Krishnadevaraya (ruled 1509–1529) was the Vijayanagara emperor who said "Among the languages of the land, Telugu is the finest". Work on this tower began in his time.\nThe whole temple covers about 25 acres — so walk slowly and rest in between.',
@@ -24,19 +24,19 @@ export const DARSHAN = [
   {
     id: 'pathala', icon: '🏛️',
     title: { te: 'వెయ్యి స్తంభాల మండపం · పాతాళ లింగం', en: '1000-pillar hall · Pathala Lingam' },
-    l0: { te: 'లోపలికి రాగానే కుడి వైపు పెద్ద మండపం. దాని కింద చిన్న గుహ గుడి — పాతాళ లింగం.', en: 'Just inside, on your right: a huge pillared hall. Under it is a small cave shrine — Pathala Lingam.' },
+    l0: { te: 'లోపలికి రాగానే కుడి వైపు పెద్ద మండపం. దాని కింద, భూమి లోపల చిన్న గుడి — పాతాళ లింగం.', en: 'Just inside, on your right: a huge pillared hall. Below it is a small underground shrine — Pathala Lingam.' },
     l1: {
       te: ['ఈ మండపం విజయనగర రాజుల కాలంలో కట్టారు.',
-        'పాతాళ లింగం మండపం నైరుతి మూలలో, భూమి కింద ఉంటుంది.',
+        'పాతాళ లింగం మండపం పక్కన, భూమి కింద ఉంటుంది. "పాతాళ లింగం ఎక్కడ?" అని అడగండి.',
         '16 ఏళ్ళ రమణ మహర్షి ఇక్కడే వారాల తరబడి ధ్యానం చేశారు.'],
       en: ['Built in the Vijayanagara period.',
-        'Pathala Lingam is below ground, at the south-west corner of the hall.',
+        'Pathala Lingam is below ground, beside the hall. Ask for "Pathala Lingam".',
         'Here, 16-year-old Ramana Maharshi sat in meditation for weeks.'],
     },
     tip: { te: 'మెట్లు దిగాలి, లోపల కొంచెం చీకటి. చేయి పట్టుకుని దిగండి.', en: 'There are steps down and it is dim. Hold hands going down.' },
     l2: {
-      te: '1896 సెప్టెంబర్ 1న, వెంకటరామన్ అనే 16 ఏళ్ళ అబ్బాయి మదురై నుంచి అరుణాచలానికి వచ్చాడు. పిల్లలు రాళ్ళు విసురుతుంటే, ఈ చీకటి నేలమాళిగలోకి వెళ్ళి కూర్చున్నాడు.\nసుమారు 6 వారాలు ఒళ్ళు తెలియని ధ్యానంలో ఉన్నాడు. పురుగులు కుట్టినా తెలియలేదు. శేషాద్రి స్వామి ఆయనను కాపాడారు. ఆ అబ్బాయే భగవాన్ రమణ మహర్షి.',
-      en: 'On 1 September 1896, a 16-year-old boy named Venkataraman arrived from Madurai. When boys threw stones at him, he went down into this dark vault and sat.\nFor about six weeks he stayed in deep meditation, unaware even of insect bites. Seshadri Swamigal watched over him. That boy became Bhagavan Ramana Maharshi.',
+      te: '1896 సెప్టెంబర్ 1న, వెంకటరామన్ అనే 16 ఏళ్ళ అబ్బాయి మదురై నుంచి అరుణాచలానికి వచ్చాడు. ముందు ఈ మండపంలో కూర్చున్నాడు. పిల్లలు రాళ్ళు విసురుతుంటే, కింద ఉన్న చీకటి నేలమాళిగలోకి వెళ్ళి కూర్చున్నాడు.\nసుమారు 6 వారాలు ఒళ్ళు తెలియని ధ్యానంలో ఉన్నాడు. పురుగులు కుట్టినా తెలియలేదు. శేషాద్రి స్వామి ఆయనను కాపాడారు. ఆ అబ్బాయే భగవాన్ రమణ మహర్షి.',
+      en: 'On 1 September 1896, a 16-year-old boy named Venkataraman arrived from Madurai. First he sat in this hall. When boys threw stones at him, he went down into the dark vault below.\nFor about six weeks he stayed in deep meditation, unaware even of insect bites. Seshadri Swamigal watched over him. That boy became Bhagavan Ramana Maharshi.',
     },
   },
   {
@@ -52,8 +52,8 @@ export const DARSHAN = [
         'The tank steps can be slippery — be careful.'],
     },
     l2: {
-      te: 'అరుణగిరినాథర్ గొప్ప సుబ్రహ్మణ్య భక్తుడు, "తిరుప్పుగళ్" పాటలు రాశారు. ఒక అసూయపరుడైన కవి రాజు ముందు "నీ దేవుడిని చూపించు" అని సవాలు చేశాడు.\nఅరుణగిరినాథర్ మనసారా పాడారు. అప్పుడు స్వామి నెమలితో సహా ఒక స్తంభం నుంచి అందరికీ దర్శనం ఇచ్చారని నమ్మకం.',
-      en: 'Arunagirinathar was a great devotee of Murugan who wrote the Thiruppugazh songs. A jealous poet challenged him before the king: "Show us your god!"\nArunagirinathar sang with all his heart, and Murugan is said to have appeared from a pillar, with his peacock, for all to see.',
+      te: 'అరుణగిరినాథర్ గొప్ప సుబ్రహ్మణ్య భక్తుడు, "తిరుప్పుగళ్" పాటలు రాశారు. రాజు సభలో ఒక అసూయపరుడు "నీ దేవుడిని చూపించు" అని సవాలు చేశాడు.\nఅరుణగిరినాథర్ మనసారా పాడారు. అప్పుడు స్వామి నెమలితో సహా ఒక స్తంభం నుంచి అందరికీ దర్శనం ఇచ్చారని నమ్మకం.',
+      en: 'Arunagirinathar was a great devotee of Murugan who wrote the Thiruppugazh songs. A jealous rival at the king\'s court challenged him: "Show us your god!"\nArunagirinathar sang with all his heart, and Murugan is said to have appeared from a pillar, with his peacock, for all to see.',
     },
   },
   {
@@ -79,14 +79,14 @@ export const DARSHAN = [
     l0: { te: 'మూడో గోపురం. ఇది దాటితే స్వామి సన్నిధి దగ్గరే.', en: 'The third tower. Past this, the main shrine is close.' },
     l1: {
       te: ['తమిళంలో "కిళి" అంటే చిలుక.',
-        'ఇక్కడి గోపురాల్లో ఇదే అతి పాతది — సుమారు 1000 ఏళ్ళ నాటిది (చోళుల కాలం).',
+        'ఇక్కడి గోపురాల్లో ఇదే అతి పాతదని నమ్మకం — సుమారు 1000 ఏళ్ళ నాటిది (చోళుల కాలం).',
         'అరుణగిరినాథర్ చిలుక రూపంలో ఈ గోపురం మీద ఉన్నారని కథ.'],
       en: ['"Kili" means parrot in Tamil.',
-        'This is the oldest tower here — about 1,000 years old (Chola period).',
+        'Believed to be the oldest tower here — nearly 1,000 years old (Chola times).',
         'Story: Arunagirinathar lived on this tower as a parrot.'],
     },
     l2: {
-      te: 'ఒక రాజుకి స్వర్గంలోని పారిజాత పుష్పం కావాలి. అది తేవడానికి అరుణగిరినాథర్ యోగ శక్తితో ఒక చిలుక శరీరంలోకి వెళ్ళి ఎగిరిపోయారు.\nఈలోగా అసూయపరుడైన కవి ఆయన శరీరాన్ని కాల్చేశాడు. తిరిగి రాలేక, ఆయన చిలుకగానే ఈ గోపురం మీద ఉండిపోయి "కందర్ అనుభూతి" పాడారని కథ.',
+      te: 'ఒక రాజుకి స్వర్గంలోని పారిజాత పుష్పం కావాలి. అది తేవడానికి అరుణగిరినాథర్ యోగ శక్తితో ఒక చిలుక శరీరంలోకి వెళ్ళి ఎగిరిపోయారు.\nఈలోగా ఆ అసూయపరుడు ఆయన శరీరాన్ని కాల్చేశాడు. తిరిగి రాలేక, ఆయన చిలుకగానే ఈ గోపురం మీద ఉండిపోయి "కందర్ అనుభూతి" పాడారని కథ.',
       en: 'A king wanted the heavenly Parijata flower. To fetch it, Arunagirinathar used yogic power to enter a parrot\'s body and flew away.\nMeanwhile a jealous rival burned his human body. Unable to return, he stayed on this tower as a parrot and sang the "Kandar Anubhuti".',
     },
   },
@@ -350,13 +350,13 @@ export const PHRASES = [
 
 // "Good to know" — collapsed on the home screen.
 export const KNOW = [
-  { te: '16 డిసెంబర్: ఈరోజు పౌర్ణమి కాదు (పౌర్ణమి 23 డిసెంబర్). రద్దీ మామూలుగా ఉంటుంది.', en: '16 Dec: today is not Pournami (full moon is 23 Dec), so crowds should be normal.' },
-  { te: 'స్పెషల్ దర్శనం టికెట్ ₹50 — గుడి కౌంటర్‌లో. పౌర్ణమి రోజుల్లో స్పెషల్ టికెట్ ఉండదు.', en: 'Special darshan ticket: ₹50 at the temple counter. Not sold on Pournami days.' },
+  { te: '16 డిసెంబర్: ఈరోజు పౌర్ణమి కాదు (పౌర్ణమి 23 డిసెంబర్). కానీ ఈరోజు తమిళ మార్గళి నెల మొదటి రోజు — ఉదయం పూట రద్దీ కొంచెం ఎక్కువ ఉండొచ్చు.', en: '16 Dec: not Pournami (full moon is 23 Dec). But it is the 1st day of the Tamil month Margazhi — early mornings may be busier.' },
+  { te: 'స్పెషల్ దర్శనం టికెట్ సాధారణంగా ₹50 — కౌంటర్ దగ్గర బోర్డు చూడండి. పౌర్ణమి రోజుల్లో స్పెషల్ టికెట్ ఉండకపోవచ్చు.', en: 'Special darshan ticket: usually ₹50 — check the board at the counter. May not be sold on Pournami days.' },
   { te: 'స్పెషల్ దర్శనం లైన్ తూర్పు రాజగోపురం లేదా ఉత్తర (అమ్మణి అమ్మన్) గోపురం దగ్గర మొదలవ్వొచ్చు — అక్కడ అడగండి.', en: 'The special darshan line may start at the east Raja Gopuram or the north (Ammani Amman) tower — ask there.' },
-  { te: 'గుడి సమయం: సుమారు ఉదయం 5:30 నుంచి రాత్రి 8:30 వరకు. మధ్యాహ్నం కొంచెం సేపు మూసి ఉండవచ్చు — కౌంటర్‌లో అడగండి.', en: 'Temple hours: about 5:30 AM to 8:30 PM; may close for a while at midday — ask at the counter.' },
-  { te: 'గుడి లోపల ఫోన్ వద్దనవచ్చు — ₹5 డిపాజిట్ కౌంటర్ ఉంటుంది. ఫోటోలు, వీడియోలు తీయకూడదు.', en: 'Phones may not be allowed inside — there is a ₹5 deposit counter. No photos or videos.' },
+  { te: 'గుడి సమయం: సుమారు ఉదయం 5:30 – మధ్యాహ్నం 12:30, సాయంత్రం 3:30 – రాత్రి 9:30. సమయాలు మారొచ్చు — గేటు దగ్గర అడగండి.', en: 'Temple open about 5:30 AM–12:30 PM and 3:30–9:30 PM. Times can change — ask at the gate.' },
+  { te: 'గుడి లోపల ఫోన్ స్విచ్ ఆఫ్ చేయాలి (లేదా ₹5 కౌంటర్‌లో పెట్టొచ్చు). ఫోటోలు, వీడియోలు తీయకూడదు.', en: 'Inside the temple, phones must be switched off (or kept at the ₹5 counter). No photos or videos.' },
   { te: 'సంప్రదాయ దుస్తులు. చెప్పులు స్టాండ్‌లో వదలండి.', en: 'Wear traditional clothes. Leave footwear at the stand.' },
   { te: 'ఆటోకి మీటర్ ఉండదు. ఎక్కే ముందే మొత్తం ధర, 8 లింగాల దగ్గర ఆపడం, వెయిటింగ్ — అన్నీ మాట్లాడుకోండి.', en: 'Autos have no meter. Before starting, agree on the total price, stopping at all 8 lingams, and waiting time.' },
   { te: 'నీళ్ళ బాటిల్, చిన్న టవల్, పవర్ బ్యాంక్ తీసుకెళ్ళండి. దారిలో టాయిలెట్లు తక్కువ.', en: 'Carry water, a small towel and a power bank. Few toilets on the way.' },
-  { te: 'రమణాశ్రమం సమాధి హాలు ఉదయం 11 నుంచి మధ్యాహ్నం 2 వరకు మూసి ఉంటుంది.', en: 'Ramana Ashram samadhi hall is closed 11 AM – 2 PM.' },
+  { te: 'రమణాశ్రమం: ఉదయం 5:30 – రాత్రి 8:30. సమాధి హాలు ఉదయం 11 – మధ్యాహ్నం 2 మూసి ఉంటుంది. ఈరోజు సాయంత్రం 6 – 8:45 శ్రీ చక్ర పూజ (తమిళ నెల మొదటి రోజు).', en: 'Ramana Ashram: 5:30 AM–8:30 PM; samadhi hall closed 11 AM–2 PM. Tonight 6–8:45 PM: Sri Chakra puja (1st of the Tamil month).' },
 ];
