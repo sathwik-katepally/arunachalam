@@ -1,3 +1,44 @@
 <!DOCTYPE html>
-<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>అరుణాచలం గైడ్</title></head>
-<body style="font-family:sans-serif;padding:2rem;font-size:1.4rem">ఓం అరుణాచలేశ్వరాయ నమః 🙏<br>Guide is loading soon…</body></html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>అరుణాచలం గైడ్ · Arunachalam Guide</title>
+  <meta name="description" content="A simple Telugu / English family guide for Arunachalam: special darshan and Giri Pradakshina by auto, with a live map.">
+  <meta name="theme-color" content="#5C1A1B">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="screen-lang">
+  <header id="topbar" hidden>
+    <button class="top-btn" data-action="home" aria-label="Home">
+      <span class="ico" aria-hidden="true">⌂</span><span class="lbl" data-t="home"></span>
+    </button>
+    <div class="top-title"><div id="top-title"></div><div id="top-sub"></div></div>
+    <button class="top-btn" data-action="help" aria-label="Help">
+      <span class="ico" aria-hidden="true">?</span><span class="lbl" data-t="help"></span>
+    </button>
+  </header>
+  <div id="lamps" aria-hidden="true" hidden></div>
+
+  <div id="map-wrap" hidden>
+    <div id="map" role="application" aria-label="Map"></div>
+    <button id="me-btn" class="map-fab" data-action="recenter" aria-label="Show me">◎</button>
+  </div>
+
+  <main id="view" tabindex="-1"></main>
+
+  <div id="sheet-backdrop" hidden data-action="close-sheet"></div>
+  <section id="sheet" role="dialog" aria-modal="true" hidden></section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:24px;font-size:20px">Please turn on JavaScript.</p></noscript>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

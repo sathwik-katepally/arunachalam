@@ -1,0 +1,22 @@
+# అరుణాచలం గైడ్ · Arunachalam Family Guide
+
+A simple, Telugu-first (English toggle) pilgrim guide for one family's visit to
+Arunachalam (Tiruvannamalai): **special darshan** step by step, then **Giri Pradakshina
+by auto** with a live GPS map that notices when you reach each of the 8 lingams.
+
+**Open:** https://sathwik-katepally.github.io/arunachalam/
+(add `?lang=te` or `?lang=en` to skip the language screen; `?reset` clears everything)
+
+## Design
+- Progressive disclosure: one line → "More" (2–3 points) → "Story". One main button per screen.
+- 🔊 Listen on every card (phone's built-in voice, Telugu/English; Tamil for the driver phrases).
+- Darshan works without the phone (phones may be deposited): "Before you go in" briefing + "Listen to everything".
+- Giri: map + Now/Next card, gentle buzz + chime on arrival, manual "We are here ✓" if GPS is off.
+- Help: call family, I'm lost (meeting point + share location), Tamil phrases for the auto driver, bigger text.
+- Works offline after first open (service worker caches the app and the map around the hill).
+
+## Tech
+Static site, no build step: vanilla ES modules + Leaflet 1.9.4 (vendored), CARTO Voyager tiles
+(© OpenStreetMap contributors © CARTO), Noto Sans Telugu (SIL OFL, vendored).
+Content lives in `data/content.js`; sources in `data/SOURCES.md`.
+Bump `VERSION` in `sw.js` on every deploy.
