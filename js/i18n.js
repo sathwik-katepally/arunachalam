@@ -116,6 +116,23 @@ export const UI = {
   enterNumber: { te: 'ఫోన్ నంబర్ (ఉదా: 98xxxxxxxx)', en: 'Phone number (e.g. 98xxxxxxxx)' },
   biggerText: { te: 'అక్షరాలు పెద్దవి', en: 'Bigger text' },
   emergency: { te: 'అత్యవసరం: 112 · అంబులెన్స్: 108', en: 'Emergency: 112 · Ambulance: 108' },
+  voiceHelp: { te: 'గొంతు మెరుగుపరచండి', en: 'Better voice' },
+  voiceHelpSub: { te: 'ఫోన్ చదివే గొంతు సెట్టింగ్', en: 'Phone reading-voice setting' },
+  voiceTest: { te: 'గొంతు విని చూడండి', en: 'Test the voice' },
+  voiceSample: { te: 'ఓం నమః శివాయ. అరుణాచల కొండనే సాక్షాత్తు శివుడిగా భావిస్తారు.', en: 'Om Namah Shivaya. The Arunachala hill itself is worshipped as Shiva.' },
+  voiceStep1: {
+    te: 'ఫోన్ Settings లో "Text-to-speech" (టెక్స్ట్-టు-స్పీచ్) అని వెతకండి.',
+    en: 'In the phone\'s Settings, search for "Text-to-speech".',
+  },
+  voiceStep2: {
+    te: '"Preferred engine" లో "Speech Services by Google" ఎంచుకోండి (Samsung ఫోన్లలో ఇది మార్చాలి).',
+    en: 'Set "Preferred engine" to "Speech Services by Google" (Samsung phones need this change).',
+  },
+  voiceStep3: {
+    te: 'దాని ⚙ → "Install voice data" → తెలుగు → గొంతు ఎంచుకుని డౌన్‌లోడ్ చేయండి. తర్వాత ఇక్కడ మళ్ళీ "విని చూడండి" నొక్కండి.',
+    en: 'Tap its ⚙ → "Install voice data" → Telugu → pick a voice and download it. Then tap "Test the voice" here again.',
+  },
+  voiceNote: { te: 'ఫోన్‌ని బట్టి పేర్లు కొంచెం మారొచ్చు.', en: 'Names vary a little from phone to phone.' },
   noVoice: {
     te: 'ఈ ఫోన్‌లో తెలుగు గొంతు లేకపోవచ్చు. Settings → Text-to-speech → Google → తెలుగు ఇన్‌స్టాల్ చేయండి.',
     en: 'This phone may not have this voice. Settings → Text-to-speech → Google → install the language.',

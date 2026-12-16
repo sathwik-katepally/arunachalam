@@ -661,12 +661,27 @@ function openHelp() {
       ${fam
         ? `<a class="btn" href="tel:${esc(fam)}"><span class="ico">📞</span><span>${t('callFamily')}<small>${esc(fam)}</small></span></a>`
         : `<button class="btn" data-action="set-family"><span class="ico">📞</span><span>${t('callFamily')}<small>${t('callFamilySet')}</small></span></button>`}
+      <button class="btn" data-action="voice-help"><span class="ico">🔊</span><span>${t('voiceHelp')}<small>${t('voiceHelpSub')}</small></span></button>
       <button class="btn" data-action="scale"><span class="ico">A+</span><span>${t('biggerText')} (${state.scale + 1}/3)</span></button>
       <button class="btn" data-action="toggle-lang"><span class="ico">🌐</span><span>${t('switchLang')}</span></button>
       <p class="muted small" style="text-align:center;margin:6px 0 0">${t('emergency')}</p>
       ${fam ? `<button class="btn ghost small" data-action="set-family">${t('callFamilySet')}</button>` : ''}
       <button class="btn ghost small" data-action="reset">${t('resetAll')}</button>
     </div>`);
+}
+
+function openVoiceHelp() {
+  regSpeak('sample', t('voiceSample'));
+  openSheet(`
+    <h2 class="sheet-title">🔊 ${t('voiceHelp')}</h2>
+    <button class="btn listen block" data-action="speak" data-speak="sample" aria-pressed="false"><span aria-hidden="true">🔊</span> <span>${t('voiceTest')}</span></button>
+    <ol class="voice-steps">
+      <li>${t('voiceStep1')}</li>
+      <li>${t('voiceStep2')}</li>
+      <li>${t('voiceStep3')}</li>
+    </ol>
+    <p class="muted small">${t('voiceNote')}</p>
+    <button class="btn block" data-action="help">← ${t('help')}</button>`);
 }
 
 function openLocAsk() {
@@ -699,6 +714,7 @@ document.addEventListener('click', e => {
     case 'toggle-lang': state.lang = getLang() === 'te' ? 'en' : 'te'; save(); tts.stop(); closeSheet(); render(); break;
     case 'home': closeSheet(); go('#/'); break;
     case 'help': openHelp(); break;
+    case 'voice-help': openVoiceHelp(); break;
     case 'close-sheet': closeSheet(); break;
     case 'go-darshan': ui = { more: false, story: false }; go(`#/darshan/${state.darshanDone ? 0 : state.darshanStep}`); break;
     case 'darshan-done':

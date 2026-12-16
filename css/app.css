@@ -249,6 +249,8 @@ body.screen-giri .lamp { width: 30px; height: 30px; font-size: .75rem; }
 .sheet-list .btn { justify-content: flex-start; text-align: left; }
 .sheet-list .btn .ico { font-size: 1.4rem; width: 34px; text-align: center; }
 .sheet-actions { position: sticky; bottom: calc(-22px - var(--safe-b)); background: var(--bg); padding: 10px 0 calc(22px + var(--safe-b)); margin-bottom: calc(-22px - var(--safe-b)); }
+.voice-steps { margin: 14px 0 8px; padding-left: 1.3em; }
+.voice-steps li { margin: 10px 0; }
 .sheet-list .btn small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; }
 
 .driver-card { text-align: center; padding: 18px 8px; }

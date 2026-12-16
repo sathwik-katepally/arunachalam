@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION on every deploy.
-const VERSION = 'v4-2026-12-16c';
+const VERSION = 'v4-2026-12-16d';
 const APP = `app-${VERSION}`;
 const TILES = 'tiles-osm-v1';
 const SHELL = [
