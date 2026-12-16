@@ -79,6 +79,8 @@ export const UI = {
   onTheWay: { te: 'దారిలో', en: 'ON THE WAY' },
   reached: { te: 'చేరుకున్నారు', en: 'YOU HAVE REACHED' },
   nearby: { te: 'దగ్గరలో ఉంది', en: 'NEARBY' },
+  reachedToast: { te: 'చేరుకున్నారు 🙏', en: 'you have reached 🙏' },
+  nearbyToast: { te: 'దగ్గరలో ఉంది 📍', en: 'nearby 📍' },
   info: { te: 'వివరాలు', en: 'DETAILS' },
   goingTo: { te: 'వెళ్తున్నది', en: 'Going to' },
   arrivedLine: { te: 'దిగి, దండం పెట్టుకుని, మళ్ళీ ఆటో ఎక్కండి.', en: 'Get down, pray, then come back to the auto.' },

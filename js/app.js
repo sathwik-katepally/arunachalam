@@ -54,6 +54,7 @@ function applyScale() {
   if (state.scale) document.documentElement.classList.add(`scale-${state.scale}`);
 }
 let toastTimer;
+function hideToast() { clearTimeout(toastTimer); $('#toast').classList.remove('show'); }
 function toast(msg, ms = 6000) {
   const el = $('#toast');
   el.textContent = msg;
@@ -118,7 +119,7 @@ function route() {
   return { name: name || 'home', arg };
 }
 function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
-window.addEventListener('hashchange', () => { closeSheet(true); tts.stop(); render(); });
+window.addEventListener('hashchange', () => { closeSheet(true); tts.stop(); hideToast(); render(); });
 
 let ui = { more: false, story: false };
 
@@ -444,7 +445,7 @@ function arrive(id, manual = false) {
     chime();
   }
   setFocus(id, 'reached');
-  toast(`${L2(s.name)} — ${s.kind === 'extra' ? t('nearby') : t('reached')} ${s.kind === 'extra' ? '📍' : '🙏'}`, 6000);
+  toast(`${L2(s.name)} — ${s.kind === 'extra' ? t('nearbyToast') : t('reachedToast')}`, 6000);
   const btn = document.querySelector('.listen-round');
   if (btn) { btn.classList.add('pulse'); setTimeout(() => btn.classList.remove('pulse'), 5000); }
 }
@@ -638,6 +639,7 @@ function tileUrl(z, x, y, r) { return TILE_URL.replace('{z}', z).replace('{x}', 
 /* ============================== Sheets ============================= */
 let sheetOpen = false;
 function openSheet(html) {
+  hideToast();
   $('#sheet').innerHTML = `<div class="grabber"></div>${html}`;
   $('#sheet').hidden = false; $('#sheet-backdrop').hidden = false;
   if (!sheetOpen) history.pushState({ sheet: 1 }, '');
