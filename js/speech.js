@@ -99,10 +99,11 @@ export function stop() {
 }
 
 /**
- * Speak text. Returns 'ok' | 'novoice' | 'unsupported'.
+ * Speak text. Returns 'ok' | 'novoice' | 'unsupported'. onStart fires when sound really begins,
+ * onFail when the phone refuses before saying anything.
  * Toggles: tapping the same button again stops speech.
  */
-export function speak(text, lang, btn) {
+export function speak(text, lang, btn, { onStart, onFail } = {}) {
   if (!synth) return 'unsupported';
   if (currentBtn && currentBtn === btn && (synth.speaking || synth.pending)) {
     stop();
@@ -112,6 +113,7 @@ export function speak(text, lang, btn) {
   const voice = pickVoice(lang);
   // Even without a listed voice, Android may still speak if the engine has the language.
   const parts = chunk(forSpeech(text, lang));
+  let started = false;
   currentBtn = btn || null;
   setBtnState(currentBtn, true);
   parts.forEach((p, i) => {
@@ -121,10 +123,11 @@ export function speak(text, lang, btn) {
     // Normal pace: slowed-down phone voices sound more robotic, not clearer.
     u.rate = 0.95;
     u.pitch = 1;
+    if (i === 0) u.onstart = () => { started = true; onStart?.(); };
     if (i === parts.length - 1) {
       u.onend = () => { if (currentBtn === btn) stop(); };
     }
-    u.onerror = () => { if (currentBtn === btn) stop(); };
+    u.onerror = e => { if (!started && e.error !== 'interrupted' && e.error !== 'canceled') onFail?.(); if (currentBtn === btn) stop(); };
     synth.speak(u);
   });
   // Chrome desktop pauses long queues after ~15s; nudge it.

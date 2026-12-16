@@ -7,7 +7,7 @@ import { setRoute, getRoute, project, forward, sliceTo, loopLength } from './rou
 /* ============================== State ============================== */
 const KEY = 'arunGuide.v1';
 const DEFAULTS = {
-  lang: null, darshanStep: 0, darshanDone: false, visited: {}, giriDone: false,
+  lang: null, darshanStep: 0, darshanSeen: false, darshanDone: false, visited: {}, giriDone: false,
   scale: 0, family: '', hints: {}, gps: null, tilesDone: false,
 };
 const state = load();
@@ -61,46 +61,68 @@ function applyScale() {
   document.documentElement.classList.remove('scale-1', 'scale-2');
   if (state.scale) document.documentElement.classList.add(`scale-${state.scale}`);
 }
+// Kept for truly global messages only; nothing in the guide pops a toast over a card any more.
 let toastTimer;
 function hideToast() { clearTimeout(toastTimer); $('#toast').classList.remove('show'); }
-let pendingToast = null;
-function toastAfterRender(msg, ms) { pendingToast = [msg, ms]; }
-function toast(msg, ms = 6000) {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
-}
 function L2(obj) { return t(obj); }
 function list(obj) { const v = obj?.[getLang()] ?? obj?.en ?? []; return Array.isArray(v) ? v : [v]; }
 function paras(text) { return String(text || '').split(/\n+/).map(p => `<p>${esc(p)}</p>`).join(''); }
 
-function listenBtn(id, extraClass = '', label = '') {
-  return `<button class="btn listen ${extraClass}" data-action="speak" data-speak="${id}" aria-pressed="false"${label ? ` data-label="${esc(label)}"` : ''}><span aria-hidden="true">🔊</span> <span>${esc(label || t('listen'))}</span></button>`;
+/* One icon set: 24px, stroke = currentColor (see .ic in the stylesheet). */
+const ICON = {
+  speaker: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
+  back: '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
+  chevR: '<path d="m9 6 6 6-6 6"/>',
+  chevD: '<path d="m6 9 6 6 6-6"/>',
+  chevU: '<path d="m6 15 6-6 6 6"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>',
+  book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
+  text: '<path d="M2 19 7.5 5 13 19"/><path d="M4 14h7"/><path d="M15 19l3.5-8 3.5 8"/><path d="M16.3 16h4.4"/>',
+};
+const icon = name => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+
+// Secondary "listen" button with a label (the round one in card heads is built in head()).
+function listenBtn(id, label = '') {
+  return `<button class="btn listen" data-action="speak" data-speak="${id}" aria-pressed="false"${label ? ` data-label="${esc(label)}"` : ''}>${icon('speaker')}<span>${esc(label || t('listen'))}</span></button>`;
 }
 // Registry of speakable texts for the current render.
 let speakables = {};
 function regSpeak(id, text, lang = getLang()) { speakables[id] = { text, lang }; return id; }
 
+// The voice did not come: say so quietly right under the button (never a pop-up over the text).
+const noteHost = btn => btn.closest('.giri-head') || btn;
+function speakNote(btn) {
+  if (!btn?.isConnected) return;
+  const host = noteHost(btn);
+  if (host.nextElementSibling?.classList.contains('speak-note')) return;
+  host.insertAdjacentHTML('afterend', `<p class="speak-note" role="status">${t('noSpeech')}</p>`);
+}
+function clearSpeakNote(btn) {
+  const n = btn?.isConnected && noteHost(btn).nextElementSibling;
+  if (n && n.classList.contains('speak-note')) n.remove();
+}
+
 function doSpeak(id, btn) {
   const s = speakables[id];
   if (!s) return;
-  if (!tts.isSupported()) { toast(t('noSpeech')); return; }
-  const res = tts.speak(s.text, s.lang, btn);
-  if (res === 'novoice' && !state.hints[`voice-${s.lang}`]) {
-    state.hints[`voice-${s.lang}`] = 1; save();
-    toast(t('noVoice'), 9000);
-  }
+  if (!tts.isSupported()) { speakNote(btn); return; }
+  let started = false;
+  const res = tts.speak(s.text, s.lang, btn, {
+    onStart: () => { started = true; clearSpeakNote(btn); },
+    onFail: () => speakNote(btn),
+  });
+  // No voice listed for this language: some phones still speak. If nothing comes, say so and reset the button.
+  if (res === 'novoice') setTimeout(() => { if (!started && btn?.classList.contains('playing')) { tts.stop(); speakNote(btn); } }, 2500);
   // Label swap while playing.
-  if (btn) {
+  if (btn && btn.classList.contains('btn') && !btn._mo) {
     const lbl = btn.querySelector('span:last-child');
-    if (lbl && btn.classList.contains('btn')) {
-      const sync = () => { lbl.textContent = btn.classList.contains('playing') ? t('stopListen') : (btn.dataset.label || t('listen')); };
-      sync();
-      const mo = new MutationObserver(sync);
-      mo.observe(btn, { attributes: true, attributeFilter: ['class'] });
-    }
+    const sync = () => { lbl.textContent = btn.classList.contains('playing') ? t('stopListen') : (btn.dataset.label || t('listen')); };
+    btn._mo = new MutationObserver(sync);
+    btn._mo.observe(btn, { attributes: true, attributeFilter: ['class'] });
+    sync();
   }
 }
 
@@ -123,15 +145,48 @@ function chime() {
 function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume?.(); } catch {} }
 
 /* Every replacement of the screen or sheet bumps uiGen (used by the tap guard) and re-measures
-   the bottom bar so content can always scroll clear of it. */
+   the layout: the bottom bar's height, labels that must stay on one line, the scroll cue. */
 let uiGen = 0;
 function syncActionbar() {
   const ab = view.querySelector('.actionbar');
-  document.documentElement.style.setProperty('--ab-h', `${ab ? ab.offsetHeight : 0}px`);
+  document.documentElement.style.setProperty('--ab-h', `${ab ? Math.ceil(ab.getBoundingClientRect().height) : 0}px`);
 }
-new MutationObserver(() => { uiGen++; syncActionbar(); }).observe(view, { childList: true });
+// Shrink a label a little rather than let it wrap; below `min` px it may wrap after all.
+function fitOneLine(el, min) {
+  el.style.fontSize = ''; el.style.whiteSpace = 'nowrap';
+  const cs = getComputedStyle(el);
+  const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const range = document.createRange(); range.selectNodeContents(el);
+  const over = () => range.getBoundingClientRect().width > room + 0.5;
+  let fs = parseFloat(cs.fontSize);
+  while (over() && fs > min) { fs -= 1; el.style.fontSize = `${fs}px`; }
+  if (over()) el.style.whiteSpace = '';
+}
+// Titles may wrap between words, but a long word ("అరుణాచలేశ్వరుడు") must not be cut in the middle.
+function fitWords(el, min) {
+  el.style.fontSize = ''; el.style.overflowWrap = 'normal';
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 0.5 && fs > min) { fs -= 1; el.style.fontSize = `${fs}px`; }
+  el.style.overflowWrap = '';
+}
+// On the map screen: is there more to read below the fold of the panel?
+function syncScrollCue() {
+  view.classList.toggle('can-scroll', document.body.classList.contains('screen-giri') && view.scrollTop + view.clientHeight < view.scrollHeight - 4);
+}
+function fit() {
+  fitOneLine($('#top-title'), 14);
+  view.querySelectorAll('.actionbar .btn.primary').forEach(el => fitOneLine(el, 15));
+  view.querySelectorAll('.giri-head h2').forEach(el => fitWords(el, 17));
+  view.querySelectorAll('.giri-head .dist').forEach(el => fitOneLine(el, 15));
+  syncActionbar();
+  syncScrollCue();
+}
+new MutationObserver(() => { uiGen++; fit(); }).observe(view, { childList: true });
 new MutationObserver(() => { uiGen++; }).observe(document.getElementById('sheet'), { childList: true });
-window.addEventListener('resize', syncActionbar);
+new ResizeObserver(fit).observe(view);
+window.addEventListener('resize', fit);
+view.addEventListener('scroll', syncScrollCue, { passive: true });
+document.fonts?.ready?.then(fit);
 
 /* ============================== Router ============================= */
 function route() {
@@ -140,15 +195,15 @@ function route() {
   return { name: name || 'home', arg };
 }
 function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
-window.addEventListener('hashchange', () => { closeSheet(true); tts.stop(); hideToast(); render(); window.scrollTo(0, 0); });
-
 let ui = { more: false, story: false };
+// "Read more" never follows you to another screen.
+window.addEventListener('hashchange', () => { ui = { more: false, story: false }; closeSheet(true); tts.stop(); hideToast(); render(); window.scrollTo(0, 0); });
 
 function render() {
   applyLang();
   speakables = {};
   const r = state.lang ? route() : { name: 'lang' };
-  document.body.className = `screen-${r.name}${ui.more ? ' sheet-more' : ''}${r.name === 'giri' && giri.mode === 'reached' ? ' giri-reached' : ''}${r.name === 'giri' && giri.mode === 'preview' ? ' giri-preview' : ''}`;
+  document.body.className = `screen-${r.name}${ui.more && r.name === 'giri' ? ' sheet-more' : ''}${r.name === 'giri' && giri.mode === 'reached' ? ' giri-reached' : ''}${r.name === 'giri' && giri.mode === 'preview' ? ' giri-preview' : ''}`;
   $('#topbar').hidden = r.name === 'lang';
   $('#map-wrap').hidden = r.name !== 'giri';
   if (r.name !== 'giri') leaveGiri();
@@ -156,22 +211,18 @@ function render() {
   else if (r.name === 'darshan') renderDarshan(parseInt(r.arg || state.darshanStep || 0, 10) || 0);
   else if (r.name === 'giri') renderGiri();
   else renderHome();
-  if (pendingToast) { const [m, ms] = pendingToast; pendingToast = null; toast(m, ms); }
 }
 
 function setTop(title, sub = '') { $('#top-title').textContent = title; $('#top-sub').textContent = sub; }
-function setLamps(n, litFn, curIdx = -1, labels = null) {
-  const el = $('#lamps');
-  if (!n) { el.hidden = true; return; }
-  el.hidden = false;
-  el.innerHTML = Array.from({ length: n }, (_, i) =>
-    `<span class="lamp ${litFn(i) ? 'lit' : ''} ${i === curIdx ? 'cur' : ''}">${litFn(i) ? '🪔' : (labels ? labels[i] : i + 1)}</span>`).join('');
+// Progress in the top bar: one dot per stop (lit = done, ring = where we are) and "n/total".
+function setProgress(total, litFn, cur, done, label) {
+  $('#top-sub').innerHTML = `<span class="progress" role="img" aria-label="${esc(label)}"><span class="mini-lamps">${
+    Array.from({ length: total }, (_, i) => `<span class="ml${litFn(i) ? ' lit' : ''}${i === cur ? ' cur' : ''}"></span>`).join('')}</span><span class="pl">${done}/${total}</span></span>`;
 }
 function actionbar(html) { return `<div class="actionbar">${html}</div>`; }
 
 /* ========================== Language screen ======================== */
 function renderLang() {
-  setLamps(0);
   view.innerHTML = `
     <div class="lang-screen">
       <div class="om" aria-hidden="true">ॐ</div>
@@ -187,38 +238,56 @@ function giriCount() { return LINGAMS.filter(s => state.visited[s.id]).length; }
 
 function renderHome() {
   setTop(t('appTitle'), t('om'));
-  setLamps(0);
   const dDone = state.darshanDone;
   const gCount = giriCount();
   const gDone = state.giriDone;
   const cur = !dDone ? 1 : !gDone ? 2 : 0;
+  const seen = state.darshanSeen && !dDone; // preview read; the real darshan is still to come
   const darshanStarted = state.darshanStep > 0 && !dDone;
   const giriStarted = gCount > 0 && !gDone;
   const primary = cur === 1
-    ? `<button class="btn primary" data-action="go-darshan">${darshanStarted ? t('continue') : t('startDarshan')} →</button>`
+    ? (seen
+      ? `<p class="ab-hint">${t('afterDarshanHint')}</p><button class="btn primary" data-action="darshan-done">${icon('check')}<span>${t('darshanFinished')}</span></button>`
+      : `<button class="btn primary" data-action="go-darshan"><span>${darshanStarted ? t('continue') : t('startDarshan')}</span>${icon('chevR')}</button>`)
     : cur === 2
-      ? `<button class="btn primary" data-action="go-giri">${giriStarted ? t('continue') : t('startGiri')} →</button>`
+      ? `<button class="btn primary" data-action="go-giri"><span>${giriStarted ? t('continue') : t('startGiri')}</span>${icon('chevR')}</button>`
       : '';
+  const donePill = `<span class="pill">${icon('check')}${t('doneTag')}</span>`;
   view.innerHTML = `
     <div class="greet"><div class="om-small" aria-hidden="true">ॐ</div><h1>${t('om')}</h1></div>
     <p class="intro">${t('homeIntro')}</p>
-    <button class="card step-card ${cur === 1 ? 'current' : ''} ${dDone ? 'done' : ''}" data-action="go-darshan">
-      <span class="step-num">${dDone ? '✓' : '1'}</span>
-      <span><h2>${t('darshan')}</h2><p>${t('darshanSub')}</p>${dDone ? `<span class="pill">${t('doneTag')}</span>` : ''}</span>
-    </button>
-    <button class="card step-card ${cur === 2 ? 'current' : ''} ${gDone ? 'done' : ''}" data-action="go-giri">
-      <span class="step-num">${gDone ? '✓' : '2'}</span>
-      <span><h2>${t('giri')}</h2><p>${t('giriSub')}</p>
-      ${gDone ? `<span class="pill">${t('doneTag')}</span>` : gCount ? `<p><b>${t('countDone', { n: gCount })}</b></p>` : ''}</span>
-    </button>
+    <div class="card step-card ${cur === 1 ? 'current' : ''} ${dDone ? 'done' : ''}">
+      <button class="step-main" data-action="go-darshan">
+        <span class="step-num">${dDone ? icon('check') : '1'}</span>
+        <span><h2>${t('darshan')}</h2><p>${t('darshanSub')}</p>${dDone ? donePill : ''}</span>
+        ${icon('chevR')}
+      </button>
+      ${seen ? `<button class="btn" data-action="darshan-again">${t('seeAgain')}</button>` : ''}
+    </div>
+    <div class="card step-card ${cur === 2 ? 'current' : ''} ${gDone ? 'done' : ''}">
+      <button class="step-main" data-action="go-giri">
+        <span class="step-num">${gDone ? icon('check') : '2'}</span>
+        <span><h2>${t('giri')}</h2><p>${t('giriSub')}</p>
+        ${gDone ? donePill : gCount ? `<p><b>${t('countDone', { n: gCount })}</b></p>` : ''}</span>
+        ${icon('chevR')}
+      </button>
+    </div>
     <details class="know card">
-      <summary>${t('goodToKnow')}</summary>
+      <summary>${icon('chevR')}<span>${t('goodToKnow')}</span></summary>
       <ul>${KNOW.map(k => `<li>${esc(L2(k))}</li>`).join('')}</ul>
     </details>
     ${cur === 0 ? `<p class="all-done">🙏 ${t('allDone')}</p>` : ''}
-    <button class="lang-pill" data-action="toggle-lang">${t('switchLang')}</button>
     ${primary ? actionbar(primary) : ''}`;
 }
+
+/* ====================== Card head (darshan + giri) ================== */
+// badge 48 / kicker · title · one meta line / round listen button
+function head({ badge, title, kicker = '', kickerCls = '', meta = '', dist = '' }) {
+  return `<div class="giri-head">${badge}
+    <div>${kicker ? `<div class="kicker ${kickerCls}">${kicker}</div>` : ''}<h2 class="${title.length > 22 ? 'long' : ''}">${esc(title)}</h2>${meta ? `<div class="meta">${meta}</div>` : ''}${dist ? `<div class="dist">${esc(dist)}</div>` : ''}</div>
+    <button class="icon-btn listen-round" data-action="speak" data-speak="l0" aria-pressed="false" aria-label="${t('listen')}">${icon('speaker')}</button></div>`;
+}
+const moreBtn = () => `<button class="btn more-btn" data-action="more" aria-expanded="${ui.more}"><span>${ui.more ? t('less') : t('more')}</span>${icon(ui.more ? 'chevU' : 'chevD')}</button>`;
 
 /* ============================== Darshan ============================ */
 const DN = DARSHAN.length;
@@ -229,38 +298,40 @@ function stepText(s, withL1) {
   if (withL1) parts.push(...list(s.l1));
   return parts.join(' ');
 }
-// Names with a very long single word (e.g. "Arunachaleswarar") get a smaller size instead of breaking mid-word.
-const longName = name => name.split(/\s+/).some(w => w.length > 13) || name.length > 22 ? 'long' : '';
-const backBtn = n => `<button class="btn back" data-action="darshan-step" data-n="${n}" aria-label="${t('back')}"><span aria-hidden="true">←</span></button>`;
+const backBtn = n => `<button class="icon-btn back" data-action="darshan-step" data-n="${n}" aria-label="${t('back')}">${icon('back')}</button>`;
 const prayLine = (s, cap = '') => s.pray ? `<p class="pray">${cap ? `<span class="cap">${cap}</span>` : ''}<span aria-hidden="true">🙏</span> ${esc(L2(s.pray))}</p>` : '';
 
 function renderDarshan(n) {
   n = Math.max(0, Math.min(n, DN + 1));
   state.darshanStep = n;
   save();
-  setTop(t('darshan'), n >= 1 && n <= DN ? `${t('step')} ${n} ${t('of')} ${DN}` : '');
-  setLamps(DN, i => i < n - 1 || state.darshanDone, n - 1);
+  setTop(t('darshan'));
+  const shown = Math.min(n, DN);
+  setProgress(DN, i => i < n - 1 || state.darshanDone, n - 1, shown, `${t('step')} ${shown} ${t('of')} ${DN}`);
 
   if (n === 0) {
     regSpeak('all', [t('beforeInText'), ...DARSHAN.map(s => stepText(s, true)), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
     view.innerHTML = `
-      <h2 style="font-size:1.4rem;margin-top:4px">${t('beforeIn')}</h2>
+      <h2 class="page-h">${t('beforeIn')}</h2>
       <p>${t('beforeInText')}</p>
-      ${listenBtn('all', 'block', t('listenAll'))}
+      ${listenBtn('all', t('listenAll'))}
+      <p class="caption">${t('listenTip')}</p>
       <div class="card">
         <h3>${t('whatYouSee')}</h3>
         <ol class="overview">
           ${DARSHAN.map((s, i) => `<li><span class="n">${i + 1}</span><span><div class="t">${s.icon} ${esc(L2(s.title))}</div><div class="s">${esc(L2(s.l0))}</div></span></li>`).join('')}
         </ol>
       </div>
-      ${actionbar(`<button class="btn primary" data-action="darshan-step" data-n="1">${t('goInside')}</button>`)}`;
+      ${actionbar(`<button class="btn primary" data-action="darshan-step" data-n="1"><span>${t('goInside')}</span>${icon('chevR')}</button>`)}`;
     return;
   }
 
   if (n === DN + 1) {
     regSpeak('fin', [t('readyTitle') + ':', t('pray1'), t('pray2'), t('pray3'), t('readyText')].join(' '));
+    // "OK, I'll remember" only goes home. "Darshan done" is pressed there, after the real darshan.
     view.innerHTML = `
-      <h1 class="ready-h">${t('readyTitle')} 🙏</h1>
+      <h1 class="page-h">${t('readyTitle')} 🙏</h1>
+      ${listenBtn('fin')}
       <div class="card remember">
         <ol>
           <li>${t('pray1')}</li>
@@ -269,9 +340,8 @@ function renderDarshan(n) {
         </ol>
       </div>
       <p>${t('readyText')}</p>
-      ${listenBtn('fin')}
       ${actionbar(`${backBtn(DN)}
-        <button class="btn primary" data-action="darshan-done">${t('darshanFinished')}</button>`)}`;
+        <button class="btn primary" data-action="darshan-ready">${t('darshanReady')}</button>`)}`;
     return;
   }
 
@@ -279,30 +349,26 @@ function renderDarshan(n) {
   regSpeak('l0', stepText(s, ui.more));
   if (s.l2) regSpeak('l2', L2(s.l2));
   view.innerHTML = `
-    <article class="card step-card-d" aria-live="polite">
-      <div class="giri-head ${longName(L2(s.title)) ? 'wrap' : ''}"><span class="badge extra" aria-hidden="true">${s.icon}</span>
-        <div style="flex:1;min-width:0"><h2 class="${longName(L2(s.title))}">${esc(L2(s.title))}</h2></div>
-        <button class="icon-btn listen-round" data-action="speak" data-speak="l0" aria-label="${t('listen')}">🔊</button></div>
+    <article class="card step-card-d ${ui.more ? 'open' : ''}" aria-live="polite">
+      ${head({ badge: `<span class="badge extra" aria-hidden="true">${s.icon}</span>`, title: L2(s.title) })}
       <p class="l0">${esc(L2(s.l0))}</p>
       ${prayLine(s)}
-      <button class="btn block more-btn" data-action="more" aria-expanded="${ui.more}">${ui.more ? t('less') + ' ▴' : t('more') + ' ▾'}</button>
+      ${moreBtn()}
       ${ui.more ? moreBlock(s) : ''}
     </article>
     ${actionbar(`${backBtn(n - 1)}
-      <button class="btn primary" data-action="darshan-step" data-n="${n + 1}">${t('next')} →</button>`)}`;
-  if (!state.hints.listenTip) { state.hints.listenTip = 1; save(); toast(t('listenTip'), 6000); }
+      <button class="btn primary" data-action="darshan-step" data-n="${n + 1}"><span>${t('next')}</span>${icon('chevR')}</button>`)}`;
 }
 
-function moreBlock(s, extra = '') {
+function moreBlock(s) {
   return `
     <div class="l1 reveal">
       <ul>${list(s.l1).map(p => `<li>${esc(p)}</li>`).join('')}</ul>
     </div>
     ${s.tip ? `<div class="tip reveal">💡 ${esc(L2(s.tip))}</div>` : ''}
-    ${extra}
     ${s.l2 ? (ui.story
-      ? `<div class="l2 reveal"><h3 style="margin-bottom:6px">📖 ${t('story')}</h3>${paras(L2(s.l2))}${listenBtn('l2')}</div>`
-      : `<button class="btn block" style="margin-top:12px" data-action="story">📖 ${t('story')}</button>`) : ''}`;
+      ? `<div class="l2 reveal"><h3>${icon('book')}${t('story')}</h3>${paras(L2(s.l2))}${listenBtn('l2')}</div>`
+      : `<button class="btn" data-action="story">${icon('book')}<span>${t('story')}</span></button>`) : ''}`;
 }
 
 /* ============================== Giri =============================== */
@@ -315,17 +381,15 @@ function nextTarget() {
 }
 function stopNum(s) { return s.kind === 'lingam' ? LINGAMS.indexOf(s) + 1 : null; }
 
-// On the map screen the 8 lamps live inside the top bar, so nothing sits on or above the map.
+// The 8 lamps live inside the top bar, so nothing sits on or above the map.
 function setGiriTop() {
   $('#top-title').textContent = t('giri');
   const cur = LINGAMS.findIndex(s => s.id === nextTarget());
-  $('#top-sub').innerHTML = `<span class="mini-lamps" role="img" aria-label="${esc(t('countDone', { n: giriCount() }))}">${
-    LINGAMS.map((s, i) => `<span class="ml${state.visited[s.id] ? ' lit' : ''}${i === cur ? ' cur' : ''}">${i + 1}</span>`).join('')}</span>`;
+  setProgress(LINGAMS.length, i => !!state.visited[LINGAMS[i].id], cur, giriCount(), t('countDone', { n: giriCount() }));
 }
 
 function renderGiri() {
   setGiriTop();
-  setLamps(0);
   initMap();
   if (!giri.focus) { giri.focus = nextTarget(); giri.mode = 'onway'; }
   if (state.giriDone && giri.focus === 'temple' && giri.mode === 'done') return renderGiriDone();
@@ -335,6 +399,8 @@ function renderGiri() {
 }
 
 function renderGiriDone() {
+  document.body.classList.remove('giri-reached', 'giri-preview', 'sheet-more');
+  document.body.classList.add('giri-finish');
   regSpeak('fin', `${t('giriDone')}. ${t('giriDoneText')}`);
   view.innerHTML = `
     <div class="finish">
@@ -346,24 +412,46 @@ function renderGiriDone() {
     ${actionbar(`<button class="btn primary" data-action="home">${t('home')}</button>`)}`;
 }
 
-function distanceToText(id) {
+const hasFix = () => !!(giri.lastFix && giri.lastFix.accuracy < 1000);
+const freshFix = () => { const f = giri.lastFix; return f && f.accuracy < 100 && Date.now() - f.t < 60000 ? f : null; };
+const noGps = () => giri.gpsState === 'off' || giri.gpsState === 'denied';
+
+/* How far is a stop? With GPS: from where we are, along the road. Without GPS the number never
+   changes, so it is labelled honestly: "from the last lingam" / "from the temple".
+   Returns { txt, from } or null when there is nothing sensible to say. */
+function distanceInfo(id) {
   const s = byId[id];
-  if (!s) return '';
-  let d;
-  if (giri.lastFix && giri.lastFix.accuracy < 1000) {
+  if (!s) return null;
+  if (hasFix()) {
     const here = giri.lastFix.here;
     const pr = project(here);
-    d = pr && pr.off < 400 ? forward(pr.along, s.along) : distanceM(here, [s.lat, s.lng]);
+    let d = pr && pr.off < 400 ? forward(pr.along, s.along) : distanceM(here, [s.lat, s.lng]);
     // "Ahead by more than half the loop" really means just passed it (or GPS noise near it):
     // a straight-line distance is the honest answer, never "14 km".
     if (d > loopLength() / 2) d = distanceM(here, [s.lat, s.lng]);
-  } else {
-    // No GPS: distance from the previous lingam (or the temple) along the road.
-    const idx = LINGAMS.indexOf(s);
-    const prev = id === 'temple' ? LINGAMS[LINGAMS.length - 1] : idx > 0 ? LINGAMS[idx - 1] : byId.temple;
-    d = forward(prev.along, s.along);
+    return { txt: `${t('about')} ${formatDistance(d, getLang())}`, from: '', ref: null };
   }
-  return `${t('about')} ${formatDistance(d, getLang())}`;
+  let prev;
+  if (id === nextTarget()) {
+    const idx = LINGAMS.indexOf(s);
+    prev = id === 'temple' ? LINGAMS[LINGAMS.length - 1] : idx > 0 ? LINGAMS[idx - 1] : byId.temple;
+  } else {
+    prev = [...LINGAMS].reverse().find(l => state.visited[l.id] && l.id !== id) || byId.temple;
+  }
+  if (prev.id === id) return null;
+  const d = forward(prev.along, s.along);
+  if (id !== nextTarget() && d > loopLength() / 2) return null; // it is behind us
+  return { txt: `${t('about')} ${formatDistance(d, getLang())}`, from: t(prev.id === 'temple' ? 'fromTemple' : 'fromLast'), ref: prev.id };
+}
+// Distance for the "Next:" row. Without GPS it is only shown when it is measured from this very stop.
+function nextDistText(nextId, fromId) {
+  const di = distanceInfo(nextId);
+  return di && (!di.ref || di.ref === fromId) ? di.txt : '';
+}
+// Riding with a good fix and still far from the stop: "We are here" stays quiet until we are near.
+function farFromStop(s) {
+  const f = freshFix();
+  return !!(f && s && distanceM(f.here, [s.lat, s.lng]) > 200);
 }
 
 function extrasBetween(targetId) {
@@ -374,79 +462,78 @@ function extrasBetween(targetId) {
   return STOPS.filter(s => s.kind !== 'lingam' && s.id !== 'temple' && s.order > prev.order && s.order < tgt.order);
 }
 
-function cardHead(s, kicker = '', dist = '', kickerCls = '') {
-  const num = stopNum(s);
-  const badge = num ? `<span class="badge">${num}</span>` : `<span class="badge extra" aria-hidden="true">${s.icon}</span>`;
-  const meta = [s.dir && kickerCls !== 'now' ? L2(s.dir) : '', s.kind !== 'lingam' && s.id !== 'temple' ? t('optional') : ''].filter(Boolean).join(' · ');
-  return `<div class="giri-head ${longName(L2(s.name)) ? 'wrap' : ''}">${badge}<div style="flex:1;min-width:0">${kicker ? `<div class="kicker ${kickerCls}">${kicker}</div>` : ''}<h2 class="${longName(L2(s.name))}">${esc(L2(s.name))}</h2>${meta ? `<div class="meta">${esc(meta)}</div>` : ''}${dist ? `<div class="dist">📏 ${esc(dist)}</div>` : ''}</div>
-    <button class="icon-btn listen-round" data-action="speak" data-speak="l0" aria-label="${t('listen')}">🔊</button></div>`;
-}
-
-function gpsBanner() {
-  if (giri.gpsState === 'denied' || giri.gpsState === 'off') return `<div class="banner">📍 ${t('locOff')}</div>`;
-  if (giri.gpsState === 'waiting') return `<div class="banner">📡 ${t('locWaiting')}</div>`;
-  if (giri.gpsState === 'weak') return `<div class="banner">📡 ${t('locWeak')}</div>`;
-  return '';
-}
-
 function renderCard() {
   const s = byId[giri.focus] || byId[nextTarget()];
   const reached = giri.mode === 'reached';
+  const preview = giri.mode === 'preview';
   const isLingam = s.kind === 'lingam';
   const nextId = nextTarget();
   const isExtra = s.kind === 'extra';
-  const tag = reached ? (isExtra ? `📍 ${t('nearby')}` : `${t('reached')} 🙏`) : giri.mode === 'preview' ? `ℹ️ ${t('info')}` : `${t('onTheWay')} →`;
+  const tag = reached ? (isExtra ? t('nearby') : t('reached')) : preview ? t('info') : t('onTheWay');
 
-  const l0 = reached && s.id !== 'temple' ? `${L2(s.l0)}` : L2(s.l0);
-  const showPray = s.pray && (reached || giri.mode === 'preview');
-  regSpeak('l0', [L2(s.name) + '.', reached && s.kind === 'lingam' ? t('arrivedLine') : '', showPray ? L2(s.pray) + '.' : '', l0, ui.more ? list(s.l1).join(' ') : ''].filter(Boolean).join(' '));
+  const l0 = L2(s.l0);
+  const showPray = s.pray && (reached || preview);
+  regSpeak('l0', [L2(s.name) + '.', reached && isLingam ? t('arrivedLine') : '', showPray ? L2(s.pray) + '.' : '', l0, ui.more ? list(s.l1).join(' ') : ''].filter(Boolean).join(' '));
   if (s.l2) regSpeak('l2', L2(s.l2));
 
-  let nextLine = '', dist = '';
-  if (reached || giri.mode === 'preview') {
+  // Meta line: on the way = how far (the direction is in "Read more"); at a stop = which direction it guards.
+  const di = !reached ? distanceInfo(s.id) : null;
+  const optional = isExtra ? t('optional') : '';
+  let meta = '', dist = '';
+  if (reached) meta = esc([s.dir ? L2(s.dir) : '', optional].filter(Boolean).join(' · '));
+  else if (preview) meta = [esc(s.dir ? L2(s.dir) : ''), esc(optional), di ? `<span class="meta-dist">${esc([di.from, di.txt].filter(Boolean).join(' '))}</span>` : ''].filter(Boolean).join(' · ');
+  else if (di) { meta = esc(di.from); dist = di.txt; }
+
+  let nextLine = '';
+  if (reached || preview) {
     const n = reached && isLingam ? nextTargetAfter(s.id) : nextId;
     if (n && n !== s.id) {
       const ns = byId[n];
       nextLine = `<button class="next-line" data-action="focus" data-id="${n}">
-        <span>${t('nextIs')}: <b>${stopNum(ns) ? stopNum(ns) + '. ' : ''}${esc(L2(ns.name))}</b></span>
-        <span class="muted">${distanceToText(n)}</span></button>`;
+        <span class="nl"><span class="nl-name">${t('nextIs')}: <b>${stopNum(ns) ? stopNum(ns) + '. ' : ''}${esc(L2(ns.name))}</b></span>
+        <span class="nl-dist muted" data-from="${s.id}">${esc(nextDistText(n, s.id))}</span></span>${icon('chevR')}</button>`;
     }
-  } else {
-    dist = distanceToText(s.id);
   }
 
-  const extras = !reached && giri.mode === 'onway' ? extrasBetween(s.id) : [];
+  const onwayMode = !reached && !preview;
+  const extras = onwayMode ? extrasBetween(s.id) : [];
   const onway = extras.length ? `<div class="onway">${t('alongWay')} ${extras.map(e => `<button data-action="focus" data-id="${e.id}" data-mode="preview">${e.icon} ${esc(L2(e.name))}</button>`).join(', ')}</div>` : '';
 
   let primary;
   if (reached) {
     primary = isLingam
-      ? `<button class="btn primary" data-action="giri-done" data-id="${s.id}">${t('doneNext')}</button>`
+      ? `<button class="btn primary" data-action="giri-done" data-id="${s.id}"><span>${t('doneNext')}</span>${icon('chevR')}</button>`
       : s.id === 'temple'
         ? `<button class="btn primary" data-action="giri-finish">${t('giriDone')} 🙏</button>`
-        : `<button class="btn primary" data-action="giri-continue">${t('continueRide')}</button>`;
-  } else if (giri.mode === 'preview') {
-    primary = `<button class="btn primary" data-action="giri-continue">← ${t('backToRoute')}</button>`;
+        : `<button class="btn primary" data-action="giri-continue"><span>${t('continueRide')}</span>${icon('chevR')}</button>`;
+  } else if (preview) {
+    primary = `<button class="btn primary" data-action="giri-continue">${icon('back')}<span>${t('backToRoute')}</span></button>`;
   } else {
-    primary = `<button class="btn primary" data-action="giri-here" data-id="${s.id}">${t('weAreHere')}</button>`;
+    // One short line above the button, only while it helps: how to use the guide without GPS
+    // (until the first manual arrival), or that the phone is still looking for us.
+    const hint = noGps() && !state.hints.manual ? t('locOff') : giri.gpsState === 'waiting' && !hasFix() ? t('locWaiting') : '';
+    primary = `${hint ? `<p class="ab-hint">${hint}</p>` : ''}<button class="btn primary ${farFromStop(s) ? 'quiet' : ''}" data-action="giri-here" data-id="${s.id}">${icon('check')}<span>${t('weAreHere')}</span></button>`;
   }
-  const near = !reached && giri.mode === 'onway' && giri.nearby && byId[giri.nearby]
-    ? `<button class="nearby-chip" data-action="focus" data-id="${giri.nearby}" data-mode="preview">📍 ${t('nearbyNow')}: <b>${esc(L2(byId[giri.nearby].name))}</b> →</button>` : '';
+  const near = onwayMode && giri.nearby && byId[giri.nearby]
+    ? `<button class="nearby-chip" data-action="focus" data-id="${giri.nearby}" data-mode="preview">${icon('locate')}<span>${t('nearbyNow')}: <b>${esc(L2(byId[giri.nearby].name))}</b></span>${icon('chevR')}</button>` : '';
 
-  const undo = reached && isLingam && state.visited[s.id] ? `<button class="btn ghost block small" data-action="undo" data-id="${s.id}">${t('markUndo')}</button>` : '';
+  const undo = reached && isLingam && state.visited[s.id] ? `<button class="btn text" data-action="undo" data-id="${s.id}">${t('markUndo')}</button>` : '';
+  const num = stopNum(s);
 
   const keepScroll = giri.resetScroll ? 0 : view.scrollTop;
   giri.resetScroll = false;
   view.innerHTML = `
-    <article class="card giri-card ${reached ? 'reached' : ''}" aria-live="polite">
-      ${cardHead(s, esc(tag), dist, reached ? 'now' : '')}
+    <article class="card giri-card ${reached ? 'reached' : ''} ${ui.more ? 'open' : ''}" aria-live="polite">
+      ${head({
+        badge: num ? `<span class="badge">${num}</span>` : `<span class="badge extra" aria-hidden="true">${s.icon}</span>`,
+        title: L2(s.name), kicker: esc(tag), kickerCls: reached ? 'now' : '', meta, dist,
+      })}
       ${showPray ? prayLine(s, reached && isLingam ? t('arrivedLine') : '') : ''}
+      ${nextLine}
       ${near}
       <p class="l0">${esc(l0)}</p>
-      ${nextLine}
-      <button class="btn more-btn" data-action="more" aria-expanded="${ui.more}">${ui.more ? t('less') + ' ▴' : t('more') + ' ▾'}</button>
+      ${moreBtn()}
       ${ui.more ? moreBlock(s) : ''}
-      ${gpsBanner()}
       ${near ? '' : onway}
       ${undo}
     </article>
@@ -462,15 +549,16 @@ function nextTargetAfter(id) {
 
 function setFocus(id, mode) {
   giri.focus = id; giri.mode = mode; ui.more = false; ui.story = false; giri.resetScroll = true;
-  hideToast();
   document.body.classList.remove('sheet-more');
   document.body.classList.toggle('giri-reached', mode === 'reached');
   document.body.classList.toggle('giri-preview', mode === 'preview');
   tts.stop();
   renderGiri();
   const s = byId[id];
-  if (map && s && mode !== 'onway') map.panTo([s.lat, s.lng], { animate: !reducedMotion() });
-  else if (mode === 'onway' && following) frameYouAndTarget(true);
+  // An optional stop is hidden on the far-out map: come close enough to see the one being read about.
+  if (map && s && mode !== 'onway' && s.kind === 'extra' && map.getZoom() < 15) map.setView([s.lat, s.lng], 15, { animate: !reducedMotion() });
+  else if (map && s && mode !== 'onway') map.panTo([s.lat, s.lng], { animate: !reducedMotion() });
+  else if (mode === 'onway' && following) { giri.lastFix ? frameYouAndTarget(true) : fitLoop(); }
 }
 
 function arrive(id, manual = false) {
@@ -517,9 +605,12 @@ function initMap() {
   L.polyline(loop, { color: '#fff', weight: 10, opacity: 0.9, lineJoin: 'round', interactive: false }).addTo(map);
   layers.route = L.polyline(loop, { color: '#5C1A1B', weight: 5, opacity: 0.85, lineJoin: 'round', interactive: false }).addTo(map);
   layers.done = L.polyline([], { color: '#2E6B3A', weight: 6, opacity: 0.95, lineJoin: 'round', interactive: false }).addTo(map);
+  // Our own position is drawn above the stop markers, so the blue dot never hides under one.
+  map.createPane('you').style.zIndex = 650;
+  map.getPane('you').style.pointerEvents = 'none';
   // The map area changes size when the card grows or shrinks: keep Leaflet in step.
-  new ResizeObserver(() => map.invalidateSize(false)).observe($('#map-wrap'));
-  map.fitBounds(layers.route.getBounds(), { padding: [16, 16] });
+  new ResizeObserver(() => { map.invalidateSize(false); fitLoop(); }).observe($('#map-wrap'));
+  map.fitBounds(layers.route.getBounds(), { padding: [24, 24] });
 
   layers.markers = {};
   for (const s of STOPS) {
@@ -529,24 +620,51 @@ function initMap() {
     layers.markers[s.id] = m;
   }
   map.on('dragstart', () => { following = false; });
+  // Zoomed out, the optional stops are hidden and the temple steps aside (see .z-far / .z-mid).
+  const syncZoom = () => { const z = map.getZoom(), el = map.getContainer(); el.classList.toggle('z-far', z < 14); el.classList.toggle('z-mid', z < 15); };
+  map.on('zoomend', syncZoom); syncZoom();
+  paintDone();
 }
 
+// The part of the loop already covered, in green: up to where we are (fresh GPS fix on the road),
+// otherwise up to the last lingam marked done — so it also works without GPS and after a reload.
+function paintDone() {
+  if (!layers.done) return;
+  let along = null;
+  const f = freshFix();
+  if (f && giriCount() > 0) { const pr = project(f.here); if (pr && pr.off < 300) along = pr.along; }
+  if (along == null) { const v = LINGAMS.filter(s => state.visited[s.id]); if (v.length) along = Math.max(...v.map(s => s.along)); }
+  layers.done.setLatLngs(along == null ? [] : sliceTo(along));
+}
+
+// Every marker gets a 48px tap area; the visible marker is centred inside it.
 function markerIcon(s) {
-  if (s.id === 'temple') return L.divIcon({ className: '', html: `<div class="mk mk-t">🛕</div>`, iconSize: [42, 42], iconAnchor: [21, 21] });
+  const hit = (cls, html) => L.divIcon({ className: `mkw ${cls}`, html, iconSize: [48, 48], iconAnchor: [24, 24] });
+  const focus = giri.mode === 'preview' && giri.focus === s.id ? 'focus' : '';
+  if (s.id === 'temple') return hit('mkw-t', `<div class="mk mk-t ${focus}">🛕</div>`);
   if (s.kind === 'lingam') {
-    const n = stopNum(s);
     const cls = state.visited[s.id] ? 'visited' : s.id === nextTarget() ? 'target' : '';
-    const size = cls === 'target' ? 40 : 34;
-    return L.divIcon({ className: '', html: `<div class="mk mk-l ${cls}">${state.visited[s.id] ? '✓' : n}</div>`, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+    return hit('mkw-l', `<div class="mk mk-l ${cls} ${focus}">${state.visited[s.id] ? icon('check') : stopNum(s)}</div>`);
   }
-  return L.divIcon({ className: '', html: `<div class="mk mk-x"><span>${s.short || '•'}</span></div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+  return hit('mkw-x', `<div class="mk mk-x ${focus}"><span>${s.short || '•'}</span></div>`);
 }
 
 function updateMarkers() {
   if (!layers.markers) return;
-  for (const s of STOPS) layers.markers[s.id]?.setIcon(markerIcon(s));
+  for (const s of STOPS) {
+    const m = layers.markers[s.id];
+    if (!m) continue;
+    m.setIcon(markerIcon(s));
+    // the stop being read about comes to the front
+    m.setZIndexOffset(giri.mode === 'preview' && giri.focus === s.id ? 1000 : s.kind === 'lingam' ? 500 : 0);
+  }
 }
 
+// Without a position to follow, riding along shows the whole loop — whatever size the map has just become.
+function fitLoop() {
+  if (!map || !layers.route || giri.lastFix || !following || giri.mode !== 'onway' || $('#map-wrap').hidden) return;
+  map.fitBounds(layers.route.getBounds(), { padding: [24, 24], animate: false });
+}
 // Keep the blue dot and the stop we are heading to on screen; only move the map when one leaves it.
 function frameYouAndTarget(force) {
   if (!map || !giri.lastFix) return;
@@ -558,19 +676,15 @@ function updateYou(fix) {
   if (!map) return;
   const { here, accuracy } = fix;
   if (!layers.you) {
-    layers.acc = L.circle(here, { radius: accuracy, color: '#1A73E8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
-    layers.you = L.circleMarker(here, { radius: 9, color: '#fff', weight: 3, fillColor: '#1A73E8', fillOpacity: 1, interactive: false }).addTo(map);
+    layers.acc = L.circle(here, { pane: 'you', radius: accuracy, color: '#1A73E8', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(map);
+    layers.you = L.circleMarker(here, { pane: 'you', radius: 9, color: '#fff', weight: 3, fillColor: '#1A73E8', fillOpacity: 1, interactive: false }).addTo(map);
     frameYouAndTarget(true);
   } else {
     layers.you.setLatLng(here);
     layers.acc.setLatLng(here).setRadius(Math.min(accuracy, 500));
     if (following) frameYouAndTarget(false);
   }
-  // Colour the part of the loop already covered (from the temple to here).
-  if (layers.done && giriCount() > 0) {
-    const pr = project(here);
-    if (pr && pr.off < 300) layers.done.setLatLngs(sliceTo(pr.along));
-  }
+  paintDone();
 }
 
 /* ---------- GPS ---------- */
@@ -603,7 +717,6 @@ function startGps() {
     onError: err => {
       if (err.code === 1 || err.code === 'unsupported') {
         giri.gpsState = 'denied'; state.gps = 'off'; save(); tracker?.stop();
-        if (/iphone|ipad/i.test(navigator.userAgent)) toast(t('locIosHint'), 10000);
         renderCardSoft();
       } else if (giri.gpsState !== 'on' && giri.gpsState !== 'waiting') { giri.gpsState = 'waiting'; renderCardSoft(); }
     },
@@ -617,11 +730,16 @@ function startGps() {
 // Re-render the card only if we're on the giri screen and no sheet text is being read.
 function renderCardSoft() { if (route().name === 'giri' && !(state.giriDone && giri.mode === 'done')) renderCard(); }
 function updateDistanceOnly() {
-  const el = document.querySelector('.next-line .muted') || document.querySelector('.giri-card .dist');
-  if (!el) return;
-  const id = el.closest('.next-line')?.dataset.id || giri.focus;
-  const txt = distanceToText(id);
-  if (txt) el.textContent = el.classList.contains('dist') ? `📏 ${txt}` : txt;
+  const card = view.querySelector('.giri-card');
+  if (!card) return;
+  const di = distanceInfo(giri.focus);
+  const d = card.querySelector('.giri-head .dist');
+  if (d && di) { d.textContent = di.txt; fitOneLine(d, 15); }
+  const md = card.querySelector('.meta-dist');
+  if (md && di) md.textContent = [di.from, di.txt].filter(Boolean).join(' ');
+  const nl = card.querySelector('.nl-dist');
+  if (nl) nl.textContent = nextDistText(nl.closest('.next-line').dataset.id, nl.dataset.from);
+  card.parentNode.querySelector('[data-action=giri-here]')?.classList.toggle('quiet', farFromStop(byId[giri.focus]));
 }
 
 function leaveGiri() {
@@ -665,47 +783,88 @@ function closeSheet(fromNav = false) {
 }
 window.addEventListener('popstate', () => { if (sheetOpen) closeSheet(true); });
 
-function openHelp() {
+function openHelp(note = '') {
   const fam = state.family;
   openSheet(`
     <h2 class="sheet-title">${t('help')}</h2>
     <div class="sheet-list">
       ${fam
-        ? `<a class="btn" href="tel:${esc(fam)}"><span class="ico">📞</span><span>${t('callFamily')}<small>${esc(fam)}</small></span></a>`
-        : `<button class="btn" data-action="set-family"><span class="ico">📞</span><span>${t('callFamily')}<small>${t('callFamilySet')}</small></span></button>`}
-      <button class="btn" data-action="voice-help"><span class="ico">🔊</span><span>${t('voiceHelp')}<small>${t('voiceHelpSub')}</small></span></button>
-      <button class="btn" data-action="scale"><span class="ico">A+</span><span>${t('biggerText')} (${state.scale + 1}/3)</span></button>
-      <button class="btn" data-action="toggle-lang"><span class="ico">🌐</span><span>${t('switchLang')}</span></button>
-      <p class="muted small" style="text-align:center;margin:6px 0 0">${t('emergency')}</p>
-      ${fam ? `<button class="btn ghost small" data-action="set-family">${t('callFamilySet')}</button>` : ''}
-      <button class="btn ghost small" data-action="reset">${t('resetAll')}</button>
-    </div>`);
+        ? `<a class="btn row" href="tel:${esc(fam)}">${icon('phone')}<span>${t('callFamily')}<small>${esc(fam)}</small></span></a>`
+        : `<button class="btn row" data-action="set-family">${icon('phone')}<span>${t('callFamily')}<small>${t('callFamilySet')}</small></span></button>`}
+      ${note ? `<p class="sheet-note" role="status">${note}</p>` : ''}
+      <button class="btn row" data-action="scale">${icon('text')}<span>${t('biggerText')} (${state.scale + 1}/3)</span></button>
+      <button class="btn row" data-action="toggle-lang">${icon('globe')}<span>${t('switchLang')}<small>${t('chooseLang')}</small></span></button>
+    </div>
+    <p class="muted small" style="text-align:center">${t('emergency')}</p>
+    <h3 class="sheet-group">${t('organiser')}</h3>
+    <div class="sheet-list">
+      <button class="btn row" data-action="voice-help">${icon('speaker')}<span>${t('voiceHelp')}<small>${t('voiceHelpSub')}</small></span></button>
+      ${fam ? `<button class="btn text" data-action="set-family">${t('changeNumber')}</button>` : ''}
+      <button class="btn text" data-action="reset">${t('resetAll')}</button>
+    </div>
+    <div class="sheet-actions"><button class="btn" data-action="close-sheet">${t('close')}</button></div>`);
 }
 
 function openVoiceHelp() {
   regSpeak('sample', t('voiceSample'));
   openSheet(`
-    <h2 class="sheet-title">🔊 ${t('voiceHelp')}</h2>
-    <button class="btn listen block" data-action="speak" data-speak="sample" aria-pressed="false"><span aria-hidden="true">🔊</span> <span>${t('voiceTest')}</span></button>
+    <h2 class="sheet-title">${t('voiceHelp')}</h2>
+    ${listenBtn('sample', t('voiceTest'))}
     <ol class="voice-steps">
       <li>${t('voiceStep1')}</li>
       <li>${t('voiceStep2')}</li>
       <li>${t('voiceStep3')}</li>
     </ol>
     <p class="muted small">${t('voiceNote')}</p>
-    <button class="btn block" data-action="help">← ${t('help')}</button>`);
+    <div class="sheet-actions"><button class="btn" data-action="help">${icon('back')}<span>${t('backToHelp')}</span></button></div>`);
 }
 
 function openLocAsk() {
   giri.askedThisVisit = true;
+  const ios = giri.gpsState === 'denied' && /iphone|ipad/i.test(navigator.userAgent);
   openSheet(`
-    <h2 class="sheet-title">📍 ${t('giriIntroTitle')}</h2>
+    <h2 class="sheet-title">${t('giriIntroTitle')}</h2>
     <p>${t('giriIntro')}</p>
-    <p class="card" style="background:var(--now)">${t('locAsk')} ${t('vibrateNote')}</p>
-    <div class="sheet-list sheet-actions">
+    <p class="tinted">${t('locAsk')} ${t('vibrateNote')}</p>
+    ${ios ? `<p class="muted small">${t('locIosHint')}</p>` : ''}
+    <div class="sheet-actions">
       <button class="btn primary" data-action="gps-yes">${t('locOk')}</button>
-      <button class="btn ghost" data-action="gps-no">${t('locSkip')}</button>
+      <button class="btn text" data-action="gps-no">${t('locSkip')}</button>
     </div>`);
+}
+
+// In-app question instead of the browser's own "site says… OK / Cancel" box.
+function openConfirm(msg, yes, no) {
+  openSheet(`
+    <p class="sheet-title" role="alert">${esc(msg)}</p>
+    <div class="sheet-actions">
+      <button class="btn primary" data-action="${yes.action}"${yes.id ? ` data-id="${yes.id}"` : ''}>${yes.label}</button>
+      <button class="btn" data-action="${no.action}">${no.label}</button>
+    </div>`);
+}
+
+function openFamily(value = state.family || '', err = '') {
+  openSheet(`
+    <h2 class="sheet-title">${t('callFamily')}</h2>
+    <label class="field"><span>${t('enterNumber')}</span>
+      <input id="fam-in" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" maxlength="16" placeholder="98xxxxxxxx" value="${esc(value)}"></label>
+    ${err ? `<p class="sheet-note bad" role="alert">${err}</p>` : ''}
+    <div class="sheet-actions">
+      <button class="btn primary" data-action="save-family">${t('saveNumber')}</button>
+      <button class="btn" data-action="help">${icon('back')}<span>${t('backToHelp')}</span></button>
+    </div>`);
+}
+function saveFamily() {
+  const v = $('#fam-in')?.value || '';
+  const num = v.replace(/[^\d+]/g, '');
+  if (num.replace(/\D/g, '').length < 10) { openFamily(v, t('badNumber')); $('#fam-in')?.focus(); return; }
+  state.family = num; save(); openHelp(t('saved'));
+}
+document.getElementById('sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fam-in') { e.preventDefault(); saveFamily(); } });
+
+function markHere(id) {
+  if (noGps() && !state.hints.manual) { state.hints.manual = 1; save(); } // she knows the button now
+  arrive(id, true);
 }
 
 /* ============================== Events ============================= */
@@ -717,7 +876,7 @@ document.addEventListener('click', e => {
   const now = Date.now();
   const sinceLast = now - lastActionAt;
   lastActionAt = now; // a burst of taps stays blocked until the finger pauses
-  if (sinceLast < (window.__tapGuardMs ?? 650) && uiGen !== uiGenAtAction) return;
+  if (sinceLast < (window.__tapGuardMs ?? 450) && uiGen !== uiGenAtAction) return;
   unlockAudio();
   uiGenAtAction = uiGen; // if the screen changes after this tap, a quick second tap is a ghost
   const a = el.dataset.action;
@@ -728,11 +887,14 @@ document.addEventListener('click', e => {
     case 'help': openHelp(); break;
     case 'voice-help': openVoiceHelp(); break;
     case 'close-sheet': closeSheet(); break;
-    case 'go-darshan': ui = { more: false, story: false }; go(`#/darshan/${state.darshanDone ? 0 : state.darshanStep}`); break;
+    case 'go-darshan': ui = { more: false, story: false }; go(`#/darshan/${state.darshanDone || state.darshanSeen ? 0 : state.darshanStep}`); break;
+    case 'darshan-again': ui = { more: false, story: false }; go('#/darshan/0'); break;
+    // End of the preview: remember it was seen and go home. Nothing is marked done here.
+    case 'darshan-ready': state.darshanSeen = true; save(); tts.stop(); go('#/'); break;
+    // Pressed on the home screen after the real darshan; the day then moves on to the pradakshina.
     case 'darshan-done':
-      if (state.darshanDone) { go('#/'); break; }
-      state.darshanDone = true; state.darshanStep = DN + 1; save(); tts.stop();
-      ui = { more: false, story: false }; toastAfterRender(t('darshanDone'), 4000); go('#/');
+      if (!state.darshanDone) { state.darshanDone = true; state.darshanSeen = true; state.darshanStep = DN + 1; save(); }
+      tts.stop(); ui = { more: false, story: false }; go('#/');
       break;
     case 'darshan-step': ui = { more: false, story: false }; tts.stop(); go(`#/darshan/${el.dataset.n}`); window.scrollTo(0, 0); break;
     case 'go-giri': ui = { more: false, story: false }; go('#/giri'); break;
@@ -755,50 +917,51 @@ document.addEventListener('click', e => {
       const fx = giri.lastFix;
       if (s && fx && fx.accuracy < 100 && Date.now() - fx.t < 60000) {
         const d = distanceM(fx.here, [s.lat, s.lng]);
-        if (d > Math.max(150, (s.radius || 90) + fx.accuracy + 40) && !confirm(t('farConfirm', { d: formatDistance(d, getLang()), place: L2(s.name) }))) break;
+        if (d > Math.max(150, (s.radius || 90) + fx.accuracy + 40)) {
+          openConfirm(t('farConfirm', { d: formatDistance(d, getLang()), place: L2(s.name) }),
+            { action: 'giri-here-yes', id, label: t('farYes') }, { action: 'close-sheet', label: t('farNo') });
+          break;
+        }
       }
-      arrive(id, true); break;
+      markHere(id); break;
     }
+    case 'giri-here-yes': closeSheet(); markHere(el.dataset.id); break;
     case 'giri-done': {
       const id = el.dataset.id;
       if (giri.mode !== 'reached' || giri.focus !== id) break;
       if (!state.visited[id]) { state.visited[id] = Date.now(); save(); }
       if (tracker) tracker.current = id; // don't re-trigger while still standing here
       setFocus(nextTarget(), 'onway');
-      if (giriCount() === 8) toast(t('countDone', { n: 8 }), 5000);
+      paintDone();
       break;
     }
     case 'giri-continue': setFocus(nextTarget(), 'onway'); break;
     case 'giri-finish': state.giriDone = true; save(); giri.mode = 'done'; giri.focus = 'temple'; chime(); renderGiriDone(); break;
-    case 'undo': delete state.visited[el.dataset.id]; save(); setFocus(el.dataset.id, 'onway'); break;
+    case 'undo': delete state.visited[el.dataset.id]; save(); setFocus(el.dataset.id, 'onway'); paintDone(); break;
     case 'recenter':
       following = true;
       if (giri.lastFix) map.setView(giri.lastFix.here, Math.max(map.getZoom(), 16));
       else if (state.gps !== 'on') openLocAsk();
-      else if (layers.route) map.fitBounds(layers.route.getBounds());
+      else if (layers.route) map.fitBounds(layers.route.getBounds(), { padding: [24, 24] });
       break;
     case 'gps-yes': state.hints.locAsked = 1; save(); closeSheet(); startGps(); break;
-    case 'gps-no': state.hints.locAsked = 1; state.gps = 'off'; save(); giri.gpsState = 'off'; closeSheet(); renderCardSoft(); break;
-    case 'scale': state.scale = (state.scale + 1) % 3; save(); applyScale(); syncActionbar(); openHelp(); setTimeout(() => map?.invalidateSize(), 100); break;
-    case 'set-family': {
-      const v = prompt(t('enterNumber'), state.family || '');
-      if (v !== null) {
-        const num = v.replace(/[^\d+]/g, '');
-        if (num.replace(/\D/g, '').length < 10) { openHelp(); toast(t('badNumber'), 4000); break; }
-        state.family = num; save(); openHelp(); toast(t('saved'), 2500);
-      }
+    case 'gps-no': state.hints.locAsked = 1; state.gps = 'off'; save(); giri.gpsState = 'off'; closeSheet(); renderCardSoft(); fitLoop(); break;
+    case 'scale': state.scale = (state.scale + 1) % 3; save(); applyScale(); fit(); openHelp(); setTimeout(() => map?.invalidateSize(), 100); break;
+    case 'set-family': openFamily(); break;
+    case 'save-family': saveFamily(); break;
+    case 'reset':
+      openConfirm(t('resetConfirm'), { action: 'reset-yes', label: t('resetYes') }, { action: 'help', label: t('resetNo') });
+      break;
+    case 'reset-yes': {
+      const keep = { lang: state.lang, family: state.family, scale: state.scale, gps: state.gps, tilesDone: state.tilesDone };
+      Object.assign(state, DEFAULTS, keep, { visited: {}, hints: { locAsked: 1 } }); save();
+      giri = { focus: null, mode: 'onway', lastFix: giri.lastFix, gpsState: giri.gpsState };
+      ui = { more: false, story: false };
+      closeSheet(true);
+      history.replaceState(null, '', location.pathname + location.search + '#/');
+      render(); updateMarkers(); paintDone();
       break;
     }
-    case 'reset':
-      if (confirm(t('resetConfirm'))) {
-        const keep = { lang: state.lang, family: state.family, scale: state.scale, gps: state.gps, tilesDone: state.tilesDone };
-        Object.assign(state, DEFAULTS, keep, { visited: {}, hints: { locAsked: 1 } }); save();
-        giri = { focus: null, mode: 'onway', lastFix: giri.lastFix, gpsState: giri.gpsState };
-        closeSheet(true);
-        history.replaceState(null, '', location.pathname + location.search + '#/');
-        render();
-      }
-      break;
   }
 });
 

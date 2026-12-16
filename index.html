@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <!-- The page is already in Telugu/English: stop Chrome from auto-translating it -->
   <meta name="google" content="notranslate">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>అరుణాచలం గైడ్ · Arunachalam Guide</title>
   <meta name="description" content="A simple Telugu / English family guide for Arunachalam: special darshan and Giri Pradakshina by auto, with a live map.">
   <meta name="theme-color" content="#5C1A1B">
@@ -17,19 +17,18 @@
 </head>
 <body class="screen-lang">
   <header id="topbar" hidden>
-    <button class="top-btn" data-action="home" aria-label="Home">
-      <span class="ico" aria-hidden="true">⌂</span><span class="lbl" data-t="home"></span>
+    <button class="top-btn" data-action="home">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span class="lbl" data-t="home"></span>
     </button>
     <div class="top-title"><div id="top-title"></div><div id="top-sub"></div></div>
-    <button class="top-btn" data-action="help" aria-label="Help">
-      <span class="ico" aria-hidden="true">?</span><span class="lbl" data-t="help"></span>
+    <button class="top-btn" data-action="help">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2 1-1.2 1.9"/><path d="M12 17h.01"/></svg><span class="lbl" data-t="help"></span>
     </button>
   </header>
-  <div id="lamps" aria-hidden="true" hidden></div>
 
   <div id="map-wrap" hidden>
     <div id="map" role="application" aria-label="Map"></div>
-    <button id="me-btn" class="map-fab" data-action="recenter" aria-label="Show me">◎</button>
+    <button id="me-btn" class="icon-btn map-fab" data-action="recenter" aria-label="Show me"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
   </div>
 
   <main id="view" tabindex="-1"></main>
