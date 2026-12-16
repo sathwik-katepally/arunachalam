@@ -258,18 +258,17 @@ function renderDarshan(n) {
   }
 
   if (n === DN + 1) {
-    regSpeak('fin', [t('readyTitle') + '.', t('readyText'), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
+    regSpeak('fin', [t('readyTitle') + ':', t('pray1'), t('pray2'), t('pray3'), t('readyText')].join(' '));
     view.innerHTML = `
       <h1 class="ready-h">${t('readyTitle')} 🙏</h1>
-      <p>${t('readyText')}</p>
       <div class="card remember">
-        <h3>${t('prayTitle')}</h3>
         <ol>
           <li>${t('pray1')}</li>
           <li>${t('pray2')}</li>
           <li>${t('pray3')}</li>
         </ol>
       </div>
+      <p>${t('readyText')}</p>
       ${listenBtn('fin')}
       ${actionbar(`${backBtn(DN)}
         <button class="btn primary" data-action="darshan-done">${t('darshanFinished')}</button>`)}`;

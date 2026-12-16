@@ -38,8 +38,8 @@ export const UI = {
 
   beforeIn: { te: 'లోపలికి వెళ్ళే ముందు', en: 'Before you go in' },
   beforeInText: {
-    te: 'గుడి లోపలికి ఫోన్లు తీసుకెళ్ళకూడదు. అందుకే లోపల ఏమేమి చూస్తారో, వాటి కథలు — ఇప్పుడే చూసి, వినండి.',
-    en: 'Phones are not allowed inside the temple. So see and hear now what you will find inside, and the stories behind it.',
+    te: 'గుడి లోపల ఫోన్ చూసే వీలు ఉండకపోవచ్చు. అందుకే లోపల ఏమేమి చూస్తారో, వాటి కథలు — ఇప్పుడే ఒకసారి చూసి, వినండి.',
+    en: 'You may not be able to use the phone inside the temple. So see and hear now what you will find inside, and the stories behind it.',
   },
   listenAll: { te: 'అంతా వినండి (3 నిమిషాలు)', en: 'Listen to everything (3 min)' },
   prayTitle: { te: 'లోపల ఇలా దండం పెట్టుకోండి', en: 'How to pray inside' },
@@ -49,10 +49,10 @@ export const UI = {
   whatYouSee: { te: 'లోపల మీరు చూసేవి', en: 'What you will see inside' },
   goInside: { te: 'ఒక్కొక్కటిగా చూద్దాం →', en: 'See them one by one →' },
   darshanDone: { te: 'దర్శనం అయిపోయింది 🙏', en: 'Darshan complete 🙏' },
-  readyTitle: { te: 'ఇక దర్శనానికి వెళ్ళండి', en: 'Now go for darshan' },
+  readyTitle: { te: 'లోపల ఇలా దండం పెట్టుకోండి', en: 'How to pray inside' },
   readyText: {
-    te: 'ఫోన్ బయటే ఉంటుంది. లోపల మనసంతా స్వామి మీదే. దర్శనం అయ్యాక, ఈ బటన్ నొక్కండి.',
-    en: 'The phone stays outside. Inside, keep your mind on the Lord. After darshan, tap the button below.',
+    te: 'ఫోన్ దగ్గర ఉంటే సైలెంట్‌లో పెట్టండి, ఫోటోలు తీయకండి. లోపల మనసంతా స్వామి మీదే. దర్శనం అయ్యాక, కింద బటన్ నొక్కండి.',
+    en: 'If you have the phone with you, keep it on silent and take no photos. Inside, keep your mind on the Lord. After darshan, tap the button below.',
   },
   darshanFinished: { te: 'దర్శనం అయింది ✓', en: 'Darshan done ✓' },
 

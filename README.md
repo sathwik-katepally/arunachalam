@@ -11,7 +11,7 @@ by auto** with a live GPS map that notices when you reach each of the 8 lingams.
 - Progressive disclosure: one line → "More" (2–3 points) → "Story". One main button per screen.
 - 🔊 Listen on every card (phone's built-in voice, Telugu/English).
 - Content is only temple, history, knowledge and prayer — logistics (tickets, timings, autos) are handled by the family, not shown to parents.
-- Phones are not allowed inside the temple, so Darshan is a preview: "Before you go in" + the 7 places one by one + "How to pray inside", then a "Darshan done ✓" button after coming out.
+- Phones may not be usable inside the temple, so Darshan works as a preview (and also step-by-step if the phone is allowed): "Before you go in" + the 7 places one by one + "How to pray inside", then a "Darshan done ✓" button after coming out.
 - Each lingam shows its own chant on arrival (e.g. ఓం ఇంద్ర లింగేశ్వరాయ నమః).
 - Giri: map + Now/Next card, gentle buzz + chime on arrival, manual "We are here ✓" if GPS is off.
 - Help: call family, bigger text, language.
