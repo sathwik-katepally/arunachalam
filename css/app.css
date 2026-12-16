@@ -193,6 +193,8 @@ body.sheet-more #map-wrap { height: 18dvh; min-height: 120px; }
 .giri-card { margin-top: 10px; padding: 14px 16px; }
 body.screen-giri #lamps { padding: 6px 10px 4px; }
 body.screen-giri .lamp { width: 26px; height: 26px; font-size: .6rem; }
+.ready-h { font-size: 1.5rem; color: var(--head); margin: 10px 0 6px; line-height: 1.4; }
+.pray { margin: 10px 0 4px; padding: 10px 14px; border-radius: 14px; background: #FFF1DC; border-left: 5px solid var(--lamp); color: var(--head); font-weight: 700; font-size: 1.08em; line-height: 1.5; }
 .giri-card .arrived { font-size: .92rem; font-weight: 700; color: var(--primary-dark); margin: 8px 0 0; }
 .state-tag { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .04em; padding: 3px 12px; border-radius: 99px; background: #F3EBDD; color: var(--head); }
 .giri-card.reached { background: var(--now); border-color: var(--primary); border-width: 2px; }

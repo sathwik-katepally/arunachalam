@@ -10,15 +10,15 @@ export const DARSHAN = [
     l1: {
       te: ['ఎత్తు సుమారు 217 అడుగులు, 11 అంతస్తులు. దేశంలోనే అతి ఎత్తైన గోపురాల్లో ఒకటి.',
         'దీన్ని మొదలుపెట్టింది మన శ్రీకృష్ణదేవరాయలు. తంజావూరు రాజు సేవప్ప నాయకుడు పూర్తి చేశారు.',
-        'లోపల కనిపించే మొదటి వినాయకుడికి ముందు దండం పెట్టుకోండి.'],
+        'లోపల ముందు వినాయకుడికి దండం పెట్టుకుని, తర్వాత స్వామి దగ్గరికి.'],
       en: ['About 217 ft tall with 11 tiers — one of the tallest temple towers in India.',
         'It was started by Sri Krishnadevaraya and finished by Sevappa Nayak of Thanjavur.',
-        'Greet Ganesha first, at the first Ganesha shrine you see.'],
+        'Inside, bow to Ganesha first, then go on to Swami.'],
     },
-    tip: { te: 'చెప్పులు స్టాండ్‌లో వదలండి. ఫోన్ స్విచ్ ఆఫ్ చేయండి. స్పెషల్ దర్శనం లైన్ ఉత్తర గోపురం వైపు ఉండొచ్చు — అప్పుడు ఈ వరుస కొంచెం మారుతుంది. పర్వాలేదు, "తర్వాత" నొక్కుతూ వెళ్ళండి.', en: 'Leave footwear at the stand. Switch your phone off. The special darshan line may start at the north tower — then this order changes a little. That is fine, just keep tapping "Next".' },
+    tip: { te: '"గోపుర దర్శనం పాప నాశనం" అని పెద్దల మాట — గోపురం చూడగానే దండం పెట్టుకోండి.', en: 'Elders say: "Seeing the temple tower washes away sins." Bow when you see it.' },
     l2: {
-      te: 'శ్రీకృష్ణదేవరాయలు (1509–1529) విజయనగర చక్రవర్తి. "దేశ భాషలందు తెలుగు లెస్స" అని చెప్పిన తెలుగు ప్రేమికుడు. ఆయన కాలంలోనే ఈ గోపురం కట్టడం మొదలైంది.\nఈ గుడి మొత్తం సుమారు 25 ఎకరాలు — చాలా పెద్దది. అందుకే నెమ్మదిగా, మధ్యమధ్యలో కూర్చుంటూ నడవండి.',
-      en: 'Sri Krishnadevaraya (ruled 1509–1529) was the Vijayanagara emperor who said "Among the languages of the land, Telugu is the finest". Work on this tower began in his time.\nThe whole temple covers about 25 acres — so walk slowly and rest in between.',
+      te: 'శ్రీకృష్ణదేవరాయలు (1509–1529) విజయనగర చక్రవర్తి. "దేశ భాషలందు తెలుగు లెస్స" అని చెప్పిన తెలుగు ప్రేమికుడు. ఆయన కాలంలోనే ఈ గోపురం కట్టడం మొదలైంది.\nఈ గుడి మొత్తం సుమారు 25 ఎకరాలు — దేశంలోనే అతి పెద్ద గుడుల్లో ఒకటి.',
+      en: 'Sri Krishnadevaraya (ruled 1509–1529) was the Vijayanagara emperor who said "Among the languages of the land, Telugu is the finest". Work on this tower began in his time.\nThe whole temple covers about 25 acres — one of the largest temples in India.',
     },
   },
   {
@@ -27,10 +27,10 @@ export const DARSHAN = [
     l0: { te: 'లోపలికి రాగానే కుడి వైపు పెద్ద మండపం. దాని కింద, భూమి లోపల చిన్న గుడి — పాతాళ లింగం.', en: 'Just inside, on your right: a huge pillared hall. Below it is a small underground shrine — Pathala Lingam.' },
     l1: {
       te: ['ఈ మండపం విజయనగర రాజుల కాలంలో కట్టారు.',
-        'పాతాళ లింగం మండపం పక్కన, భూమి కింద ఉంటుంది. "పాతాళ లింగం ఎక్కడ?" అని అడగండి.',
+        'పాతాళ లింగం మండపం పక్కన, భూమి కింద ఉంటుంది.',
         '16 ఏళ్ళ రమణ మహర్షి ఇక్కడే వారాల తరబడి ధ్యానం చేశారు.'],
       en: ['Built in the Vijayanagara period.',
-        'Pathala Lingam is below ground, beside the hall. Ask for "Pathala Lingam".',
+        'Pathala Lingam is below ground, beside the hall.',
         'Here, 16-year-old Ramana Maharshi sat in meditation for weeks.'],
     },
     tip: { te: 'మెట్లు దిగాలి, లోపల కొంచెం చీకటి. చేయి పట్టుకుని దిగండి.', en: 'There are steps down and it is dim. Hold hands going down.' },
@@ -93,7 +93,7 @@ export const DARSHAN = [
   {
     id: 'swami', icon: '🔥',
     title: { te: 'అరుణాచలేశ్వర స్వామి', en: 'Arunachaleswarar (main shrine)' },
-    l0: { te: 'ఇదే ప్రధాన దర్శనం. ప్రశాంతంగా దండం పెట్టుకోండి — "అరుణాచల శివ".', en: 'This is the main darshan. Pray calmly — "Arunachala Shiva".' },
+    l0: { te: 'ఇదే ప్రధాన దర్శనం. ప్రశాంతంగా దండం పెట్టుకోండి.', en: 'This is the main darshan. Pray calmly.' },
     l1: {
       te: ['పంచభూత క్షేత్రాల్లో ఇది అగ్ని (నిప్పు) క్షేత్రం.',
         'మన శ్రీకాళహస్తి ఇదే వరుసలో వాయు (గాలి) క్షేత్రం.',
@@ -102,7 +102,7 @@ export const DARSHAN = [
         'Srikalahasti in Andhra is the Air temple of the same five.',
         'In Tamil the Lord is called Annamalaiyar.'],
     },
-    tip: { te: 'లైన్ నెమ్మదిగా కదులుతుంది. తోసుకోవద్దు, తొందర లేదు.', en: 'The line moves slowly. No pushing, no rush.' },
+    pray: { te: 'ఓం నమః శివాయ · అరుణాచల శివ', en: 'Om Namah Shivaya · Arunachala Shiva' },
     l2: {
       te: 'ఒకసారి బ్రహ్మ, విష్ణువు "మనలో ఎవరు గొప్ప?" అని వాదించుకున్నారు. అప్పుడు శివుడు మొదలు, చివర లేని పెద్ద అగ్ని స్తంభంగా నిలిచాడు. బ్రహ్మ హంసగా పైకి ఎగిరాడు, విష్ణువు వరాహంగా కిందకి తవ్వాడు — ఎవరికీ చివర దొరకలేదు.\nఆ అగ్ని స్తంభమే ఈ అరుణాచల కొండ అని నమ్మకం. అందుకే కార్తీక దీపం రోజు కొండ మీద పెద్ద దీపం వెలిగిస్తారు.',
       en: 'Once Brahma and Vishnu argued, "Which of us is greater?" Shiva then stood as an endless column of fire. Brahma flew up as a swan, Vishnu dug down as a boar — neither found the end.\nThat column of fire is believed to be this Arunachala hill. That is why a great lamp is lit on the hilltop on Karthigai Deepam.',
@@ -120,6 +120,7 @@ export const DARSHAN = [
         'After her penance here, she became the left half of Shiva — Ardhanarishvara.',
         'Her shrine is separate, in the second enclosure (prakaram).'],
     },
+    pray: { te: 'ఓం శ్రీ మాత్రే నమః', en: 'Om Sri Matre Namah' },
     l2: {
       te: 'ఒకసారి కైలాసంలో పార్వతి సరదాగా శివుడి కళ్ళు మూసింది. వెంటనే లోకమంతా చీకటైపోయింది.\nదానికి ప్రాయశ్చిత్తంగా పార్వతి అరుణాచలంలో తపస్సు చేసింది. ఆమె భక్తికి మెచ్చి, శివుడు ఆమెను తన ఎడమ సగంగా స్వీకరించాడు. కార్తీక దీపం రోజు అర్ధనారీశ్వరుడి దర్శనం చాలా ప్రత్యేకం.',
       en: 'Once in Kailasa, Parvati playfully closed Shiva\'s eyes — and the whole world went dark.\nTo make amends she did penance at Arunachala. Pleased by her devotion, Shiva took her as his left half. The Ardhanarishvara darshan on Karthigai Deepam day is very special.',
@@ -135,24 +136,25 @@ export const STOPS = [
     name: { te: 'అరుణాచలేశ్వర ఆలయం', en: 'Arunachaleswarar Temple' }, ta: 'அண்ணாமலையார் கோவில்',
     l0: { te: 'ప్రదక్షిణ ఇక్కడ మొదలు, ఇక్కడే ముగింపు.', en: 'The circle starts and ends here.' },
     l1: {
-      te: ['కొండ ఎప్పుడూ మీ కుడి చేతి వైపు ఉండేలా తిరగాలి.', 'మొత్తం సుమారు 14 కి.మీ. ఆటోలో ఆగుతూ 2–3 గంటలు.', 'ఆటో ఎక్కే ముందే ధర, ఆగే చోట్లు మాట్లాడుకోండి.'],
-      en: ['Keep the hill on your right the whole way (clockwise).', 'About 14 km in all; 2–3 hours by auto with stops.', 'Agree on the price and stops before getting in.'],
+      te: ['కొండ ఎప్పుడూ మీ కుడి చేతి వైపు ఉండేలా తిరగాలి.', 'మొత్తం సుమారు 14 కి.మీ. దారిలో 8 లింగాలు — 8 దిక్కులు.', 'దారి పొడవునా మనసులో "అరుణాచల శివ" అని జపిస్తూ ఉండండి.'],
+      en: ['Keep the hill on your right the whole way (clockwise).', 'About 14 km, with 8 lingams on the way — one for each direction.', 'All the way, keep chanting "Arunachala Shiva" in your mind.'],
     },
     l2: {
       te: 'అరుణాచల కొండనే సాక్షాత్తు శివుడిగా భావిస్తారు. కొండ చుట్టూ తిరగడమే గిరివలం, అంటే గిరి ప్రదక్షిణ.\nపౌర్ణమి రోజు లక్షల మంది చెప్పులు లేకుండా నడుస్తారు. పెద్దవాళ్ళు ఆటోలో చేయడం కూడా పూర్తిగా సరైనదే — భక్తి ముఖ్యం.',
       en: 'The Arunachala hill itself is worshipped as Shiva. Going around it is Girivalam (Giri Pradakshina).\nOn full-moon days lakhs walk it barefoot. Doing it by auto is perfectly fine for elders — devotion is what matters.',
     },
+    pray: { te: 'అరుణాచల శివ · అరుణాచల శివ', en: 'Arunachala Shiva · Arunachala Shiva' },
   },
   {
     id: 'indra', kind: 'lingam', order: 1, icon: '1', lat: 12.22945, lng: 79.07039,
     dir: { te: 'తూర్పు', en: 'East' },
     name: { te: 'ఇంద్ర లింగం', en: 'Indra Lingam' }, ta: 'இந்திர லிங்கம்',
+    pray: { te: 'ఓం ఇంద్ర లింగేశ్వరాయ నమః', en: 'Om Indra Lingeshwaraya Namah' },
     l0: { te: 'మొదటి లింగం. దేవతల రాజు ఇంద్రుడు పూజించినది.', en: 'First lingam. Worshipped by Indra, king of the gods.' },
     l1: {
-      te: ['దిక్కు: తూర్పు. కార్ స్ట్రీట్‌లో, తూర్పు గోపురానికి సుమారు 250 మీటర్లు దక్షిణంగా.', 'గ్రహాలు: సూర్యుడు, శుక్రుడు (నమ్మకం).', 'కోరిక: ఆయుష్షు, అభివృద్ధి.'],
-      en: ['Direction: East. On Car Street, about 250 m south of the east tower.', 'Planets: Sun and Venus (belief).', 'Prayed for: long life, prosperity.'],
+      te: ['దిక్కు: తూర్పు. పెద్ద గుడికి దగ్గరలోనే, వీధిలో దుకాణాల మధ్య.', 'గ్రహాలు: సూర్యుడు, శుక్రుడు (నమ్మకం).', 'కోరిక: ఆయుష్షు, అభివృద్ధి.'],
+      en: ['Direction: East. Close to the big temple, among the street shops.', 'Planets: Sun and Venus (belief).', 'Prayed for: long life, prosperity.'],
     },
-    tip: { te: 'దుకాణాల మధ్య ఉంటుంది — సులువుగా దాటిపోతాం. డ్రైవర్‌కి ముందే చెప్పండి.', en: 'It sits among shops and is easy to miss — tell the driver beforehand.' },
     l2: {
       te: 'ఎనిమిది దిక్కులకు ఎనిమిది మంది దిక్పాలకులు ఉంటారు. వాళ్ళందరూ కొండ చుట్టూ ఒక్కో దిక్కులో ఒక్కో లింగం పెట్టి శివుడిని పూజించారని నమ్మకం — అవే అష్ట లింగాలు.\nతూర్పు దిక్కుకి రాజు ఇంద్రుడు. అందుకే ప్రదక్షిణ ఇంద్ర లింగంతో మొదలవుతుంది.',
       en: 'Eight guardians rule the eight directions. Each is believed to have set up a lingam around the hill to worship Shiva — these are the Ashta Lingams.\nIndra rules the East, so the circle begins with Indra Lingam.',
@@ -162,6 +164,7 @@ export const STOPS = [
     id: 'agni', kind: 'lingam', order: 2, icon: '2', lat: 12.22418, lng: 79.05914,
     dir: { te: 'ఆగ్నేయం', en: 'South-East' },
     name: { te: 'అగ్ని లింగం', en: 'Agni Lingam' }, ta: 'அக்னி லிங்கம்',
+    pray: { te: 'ఓం అగ్ని లింగేశ్వరాయ నమః', en: 'Om Agni Lingeshwaraya Namah' },
     l0: { te: 'రెండో లింగం. అగ్ని దేవుడు పూజించినది.', en: 'Second lingam. Worshipped by Agni, the fire god.' },
     l1: {
       te: ['దిక్కు: ఆగ్నేయం (తూర్పు–దక్షిణం మధ్య).', 'రోడ్డుకి కుడి వైపు ఉండే ఒకే ఒక్క లింగం ఇది.', 'గ్రహం: చంద్రుడు (నమ్మకం). కోరిక: రోగాలు, అడ్డంకులు తొలగాలని.'],
@@ -177,8 +180,8 @@ export const STOPS = [
     name: { te: 'శేషాద్రి స్వామి ఆశ్రమం', en: 'Seshadri Swamigal Ashram' }, ta: 'சேஷாத்திரி சுவாமிகள் ஆசிரமம்',
     l0: { te: 'బాల రమణుడిని కాపాడిన మహాత్ముడు శేషాద్రి స్వామి సమాధి.', en: 'Samadhi of Seshadri Swamigal, the saint who protected young Ramana.' },
     l1: {
-      te: ['శేషాద్రి స్వామి (1870–1929) అరుణాచలంలో గొప్ప మహాత్ముడు.', 'పాతాళ లింగంలో ధ్యానం చేస్తున్న బాల రమణుడిని ఆయనే కాపాడారు.', 'ప్రశాంతమైన చోటు — కావాలంటే 10 నిమిషాలు ఆగండి.'],
-      en: ['Seshadri Swamigal (1870–1929) was a great saint of Arunachala.', 'He protected young Ramana meditating in the Pathala Lingam vault.', 'A peaceful place — stop 10 minutes if you like.'],
+      te: ['శేషాద్రి స్వామి (1870–1929) అరుణాచలంలో గొప్ప మహాత్ముడు.', 'పాతాళ లింగంలో ధ్యానం చేస్తున్న బాల రమణుడిని ఆయనే కాపాడారు.', 'భక్తులు ఆయనను ప్రేమగా "తంగ కై" (బంగారు చేయి) అనేవారు — ఆయన అడుగుపెట్టిన చోట మేలు జరుగుతుందని నమ్మకం.'],
+      en: ['Seshadri Swamigal (1870–1929) was a great saint of Arunachala.', 'He protected young Ramana meditating in the Pathala Lingam vault.', 'Devotees lovingly called him "Thanga Kai" (golden hand) — it was believed that wherever he stepped, good followed.'],
     },
   },
   {
@@ -186,10 +189,10 @@ export const STOPS = [
     name: { te: 'రమణాశ్రమం', en: 'Sri Ramana Ashram' }, ta: 'ரமணாஸ்ரமம்',
     l0: { te: 'భగవాన్ రమణ మహర్షి ఆశ్రమం. చాలా ప్రశాంతమైన చోటు.', en: 'Ashram of Bhagavan Ramana Maharshi. Very peaceful.' },
     l1: {
-      te: ['రమణ మహర్షి (1879–1950) 54 ఏళ్ళు అరుణాచలంలోనే ఉన్నారు.', 'ఆయన బోధ ఒకే ప్రశ్న: "నేను ఎవరు?"', 'ఆశ్రమం ఉదయం 5:30 – రాత్రి 8:30. సమాధి హాలు, అమ్మగారి సన్నిధి ఉదయం 11 – మధ్యాహ్నం 2 మూసి ఉంటాయి.'],
-      en: ['Ramana Maharshi (1879–1950) lived at Arunachala for 54 years.', 'His teaching is one question: "Who am I?"', 'Ashram open 5:30 AM–8:30 PM. Samadhi hall and Mother\'s shrine closed 11 AM–2 PM.'],
+      te: ['రమణ మహర్షి (1879–1950) 54 ఏళ్ళు అరుణాచలంలోనే ఉన్నారు.', 'ఆయన బోధ ఒకే ప్రశ్న: "నేను ఎవరు?"', 'ఆయన తల్లి అళగమ్మ గారి సమాధి మీద కట్టిన "మాతృభూతేశ్వర" గుడి కూడా ఇక్కడే ఉంది.'],
+      en: ['Ramana Maharshi (1879–1950) lived at Arunachala for 54 years.', 'His teaching is one question: "Who am I?"', 'The Mathrubhuteswara shrine, built over his mother Alagammal\'s samadhi, is also here.'],
     },
-    tip: { te: 'లోపల నిశ్శబ్దంగా ఉండాలి. చెప్పులు బయట.', en: 'Keep silence inside. Footwear outside.' },
+    tip: { te: 'లోపల నిశ్శబ్దంగా కూర్చుని, కళ్ళు మూసుకుని, మనసులో "నేను ఎవరు?" అని కాసేపు ధ్యానం చేయండి.', en: 'Sit quietly inside, close your eyes, and for a few minutes ask within: "Who am I?"' },
     l2: {
       te: '16 ఏళ్ళ వయసులో మదురైలో, ఒకరోజు వెంకటరామన్‌కి హఠాత్తుగా "నేను ఈ శరీరం కాదు" అనే గొప్ప అనుభవం కలిగింది. వెంటనే ఇల్లు వదిలి అరుణాచలానికి వచ్చి, జీవితమంతా ఇక్కడే ఉన్నారు.\nఎవరు వచ్చినా ప్రేమగా చూసేవారు — మనుషులు, ఆవులు, కోతులు, కుక్కలు అందరినీ. ఆయనకి ఇష్టమైన ఆవు లక్ష్మి సమాధి కూడా ఇక్కడే ఉంది.',
       en: 'At 16, in Madurai, Venkataraman suddenly realised that he is not the body. He left home for Arunachala and stayed here all his life.\nHe treated everyone with love — people, cows, monkeys, dogs. Even his beloved cow Lakshmi has a samadhi here.',
@@ -199,6 +202,7 @@ export const STOPS = [
     id: 'yama', kind: 'lingam', order: 3, icon: '3', lat: 12.22646, lng: 79.04439,
     dir: { te: 'దక్షిణం', en: 'South' },
     name: { te: 'యమ లింగం', en: 'Yama Lingam' }, ta: 'எம லிங்கம்',
+    pray: { te: 'ఓం యమ లింగేశ్వరాయ నమః', en: 'Om Yama Lingeshwaraya Namah' },
     l0: { te: 'మూడో లింగం. ధర్మ దేవుడు యముడు పూజించినది.', en: 'Third lingam. Worshipped by Yama, the lord of dharma.' },
     l1: {
       te: ['దిక్కు: దక్షిణం.', 'గ్రహం: కుజుడు (నమ్మకం). కోరిక: ఆయుష్షు, అప్పుల బాధ తీరాలని.', 'పక్కనే నంది ఉంటుంది — నంది కొమ్ముల మధ్య నుంచి కొండని చూడటం ఆచారం.'],
@@ -213,6 +217,7 @@ export const STOPS = [
     id: 'niruthi', kind: 'lingam', order: 4, icon: '4', lat: 12.23455, lng: 79.03225,
     dir: { te: 'నైరుతి', en: 'South-West' },
     name: { te: 'నిరృతి లింగం', en: 'Niruthi Lingam' }, ta: 'நிருதி லிங்கம்',
+    pray: { te: 'ఓం నిరృతి లింగేశ్వరాయ నమః', en: 'Om Nirruti Lingeshwaraya Namah' },
     l0: { te: 'నాలుగో లింగం. నైరుతి దిక్కు రక్షకుడు నిరృతి పూజించినది.', en: 'Fourth lingam. Worshipped by Nirruti, guardian of the south-west.' },
     l1: {
       te: ['దిక్కు: నైరుతి. దగ్గరలో పవిత్ర కోనేరు ఉంది.', 'గ్రహం: రాహువు (నమ్మకం). కోరిక: ఆరోగ్యం, సంతానం.', 'ఇది దాటాక కొండలో ఒక భాగం నంది ముఖంలా కనిపిస్తుంది — చూడండి!'],
@@ -227,6 +232,7 @@ export const STOPS = [
     id: 'varuna', kind: 'lingam', order: 5, icon: '5', lat: 12.24939, lng: 79.03471,
     dir: { te: 'పడమర', en: 'West' },
     name: { te: 'వరుణ లింగం', en: 'Varuna Lingam' }, ta: 'வருண லிங்கம்',
+    pray: { te: 'ఓం వరుణ లింగేశ్వరాయ నమః', en: 'Om Varuna Lingeshwaraya Namah' },
     l0: { te: 'ఐదో లింగం. వర్ష దేవుడు వరుణుడు పూజించినది.', en: 'Fifth lingam. Worshipped by Varuna, god of rain and water.' },
     l1: {
       te: ['దిక్కు: పడమర. కొండకి సరిగ్గా వెనక వైపు.', 'గ్రహం: శని (నమ్మకం — కొందరు కేతువు అంటారు).', 'కోరిక: పాపాలు పోవాలని, మంచి వానలు.'],
@@ -250,6 +256,7 @@ export const STOPS = [
     id: 'vayu', kind: 'lingam', order: 6, icon: '6', lat: 12.25764, lng: 79.04728,
     dir: { te: 'వాయవ్యం', en: 'North-West' },
     name: { te: 'వాయు లింగం', en: 'Vayu Lingam' }, ta: 'வாயு லிங்கம்',
+    pray: { te: 'ఓం వాయు లింగేశ్వరాయ నమః', en: 'Om Vayu Lingeshwaraya Namah' },
     l0: { te: 'ఆరో లింగం. వాయు దేవుడు పూజించినది.', en: 'Sixth lingam. Worshipped by Vayu, the wind god.' },
     l1: {
       te: ['దిక్కు: వాయవ్యం (పడమర–ఉత్తరం మధ్య).', 'గ్రహం: కేతువు (నమ్మకం). కోరిక: రోగాలు తగ్గాలని.', 'మన శ్రీకాళహస్తి కూడా వాయు క్షేత్రమే.'],
@@ -264,6 +271,7 @@ export const STOPS = [
     id: 'kubera', kind: 'lingam', order: 7, icon: '7', lat: 12.25528, lng: 79.06106,
     dir: { te: 'ఉత్తరం', en: 'North' },
     name: { te: 'కుబేర లింగం', en: 'Kubera Lingam' }, ta: 'குபேர லிங்கம்',
+    pray: { te: 'ఓం కుబేర లింగేశ్వరాయ నమః', en: 'Om Kubera Lingeshwaraya Namah' },
     l0: { te: 'ఏడో లింగం. ధనానికి అధిపతి కుబేరుడు పూజించినది.', en: 'Seventh lingam. Worshipped by Kubera, lord of wealth.' },
     l1: {
       te: ['దిక్కు: ఉత్తరం.', 'గ్రహం: గురువు (బృహస్పతి) (నమ్మకం).', 'కోరిక: ఇంట్లో ధనం, సుఖం.'],
@@ -279,6 +287,7 @@ export const STOPS = [
     id: 'isanya', kind: 'lingam', order: 8, icon: '8', lat: 12.24516, lng: 79.07409,
     dir: { te: 'ఈశాన్యం', en: 'North-East' },
     name: { te: 'ఈశాన్య లింగం', en: 'Isanya Lingam' }, ta: 'ஈசானிய லிங்கம்',
+    pray: { te: 'ఓం ఈశాన్య లింగేశ్వరాయ నమః', en: 'Om Isanya Lingeshwaraya Namah' },
     l0: { te: 'ఎనిమిదో, చివరి లింగం. ఈశాన్య దిక్కు.', en: 'Eighth and last lingam. North-East.' },
     l1: {
       te: ['దిక్కు: ఈశాన్యం (ఉత్తరం–తూర్పు మధ్య).', 'గ్రహం: బుధుడు (నమ్మకం). కోరిక: మనశ్శాంతి.', 'ఇది అయ్యాక తిరిగి గుడికి — ప్రదక్షిణ పూర్తి!'],
@@ -317,46 +326,9 @@ export const ROUTE = [
   [12.23356, 79.07133], [12.23333, 79.07116], [12.23132, 79.07103],
 ];
 
-// Tamil phrases for the auto driver. say = how to pronounce (Telugu script / English letters).
-export const PHRASES = [
-  { ta: 'அஷ்ட லிங்கம் எல்லாம் நிறுத்தி கிரிவலம் போகணும்.',
-    say: { te: 'అష్ట లింగం ఎల్లామ్ నిరుత్తి గిరివలమ్ పోగణుమ్.', en: 'Ashta lingam ellaam niruththi girivalam poganum.' },
-    mean: { te: '8 లింగాల దగ్గర ఆపుతూ గిరి ప్రదక్షిణ చేయాలి.', en: 'Take us around Girivalam, stopping at all 8 lingams.' } },
-  { ta: 'மொத்தம் எவ்வளவு?',
-    say: { te: 'మొత్తమ్ ఎవ్వళవు?', en: 'Moththam evvalavu?' },
-    mean: { te: 'మొత్తం ఎంత?', en: 'How much in total?' } },
-  { ta: 'இங்கே நிறுத்துங்க.',
-    say: { te: 'ఇంగే నిరుత్తుంగ.', en: 'Inge niruththunga.' },
-    mean: { te: 'ఇక్కడ ఆపండి.', en: 'Stop here.' } },
-  { ta: 'கொஞ்சம் காத்திருங்க.',
-    say: { te: 'కొంజమ్ కాత్తిరుంగ.', en: 'Konjam kaaththirunga.' },
-    mean: { te: 'కొంచెం సేపు ఆగండి (వెయిట్ చేయండి).', en: 'Please wait a little.' } },
-  { ta: 'மெதுவா போங்க.',
-    say: { te: 'మెదువా పోంగ.', en: 'Medhuvaa ponga.' },
-    mean: { te: 'నెమ్మదిగా వెళ్ళండి.', en: 'Please go slowly.' } },
-  { ta: 'கோவிலுக்கு திரும்பி போகணும்.',
-    say: { te: 'కోవిలుక్కు తిరుంబి పోగణుమ్.', en: 'Kovilukku thirumbi poganum.' },
-    mean: { te: 'తిరిగి గుడికి వెళ్ళాలి.', en: 'We need to go back to the temple.' } },
-  { ta: 'குடிக்க தண்ணீர் எங்கே கிடைக்கும்?',
-    say: { te: 'కుడిక్క తణ్ణీర్ ఎంగే కిడైక్కుమ్?', en: 'Kudikka thanneer enge kidaikkum?' },
-    mean: { te: 'తాగే నీళ్ళు ఎక్కడ దొరుకుతాయి?', en: 'Where can we get drinking water?' } },
-  { ta: 'டாய்லெட் எங்கே இருக்கு?',
-    say: { te: 'టాయ్‌లెట్ ఎంగే ఇరుక్కు?', en: 'Toilet enge irukku?' },
-    mean: { te: 'టాయిలెట్ ఎక్కడ ఉంది?', en: 'Where is the toilet?' } },
-  { ta: 'நன்றி!',
-    say: { te: 'నన్రి!', en: 'Nandri!' },
-    mean: { te: 'ధన్యవాదాలు!', en: 'Thank you!' } },
-];
-
-// "Good to know" — collapsed on the home screen.
 export const KNOW = [
-  { te: '16 డిసెంబర్: ఈరోజు పౌర్ణమి కాదు (పౌర్ణమి 23 డిసెంబర్). కానీ ఈరోజు తమిళ మార్గళి నెల మొదటి రోజు — ఉదయం పూట రద్దీ కొంచెం ఎక్కువ ఉండొచ్చు.', en: '16 Dec: not Pournami (full moon is 23 Dec). But it is the 1st day of the Tamil month Margazhi — early mornings may be busier.' },
-  { te: 'స్పెషల్ దర్శనం టికెట్ సాధారణంగా ₹50 — కౌంటర్ దగ్గర బోర్డు చూడండి. పౌర్ణమి రోజుల్లో స్పెషల్ టికెట్ ఉండకపోవచ్చు.', en: 'Special darshan ticket: usually ₹50 — check the board at the counter. May not be sold on Pournami days.' },
-  { te: 'స్పెషల్ దర్శనం లైన్ తూర్పు రాజగోపురం లేదా ఉత్తర (అమ్మణి అమ్మన్) గోపురం దగ్గర మొదలవ్వొచ్చు — అక్కడ అడగండి.', en: 'The special darshan line may start at the east Raja Gopuram or the north (Ammani Amman) tower — ask there.' },
-  { te: 'గుడి సమయం: సుమారు ఉదయం 5:30 – మధ్యాహ్నం 12:30, సాయంత్రం 3:30 – రాత్రి 9:30. సమయాలు మారొచ్చు — గేటు దగ్గర అడగండి.', en: 'Temple open about 5:30 AM–12:30 PM and 3:30–9:30 PM. Times can change — ask at the gate.' },
-  { te: 'గుడి లోపల ఫోన్ స్విచ్ ఆఫ్ చేయాలి (లేదా ₹5 కౌంటర్‌లో పెట్టొచ్చు). ఫోటోలు, వీడియోలు తీయకూడదు.', en: 'Inside the temple, phones must be switched off (or kept at the ₹5 counter). No photos or videos.' },
-  { te: 'సంప్రదాయ దుస్తులు. చెప్పులు స్టాండ్‌లో వదలండి.', en: 'Wear traditional clothes. Leave footwear at the stand.' },
-  { te: 'ఆటోకి మీటర్ ఉండదు. ఎక్కే ముందే మొత్తం ధర, 8 లింగాల దగ్గర ఆపడం, వెయిటింగ్ — అన్నీ మాట్లాడుకోండి.', en: 'Autos have no meter. Before starting, agree on the total price, stopping at all 8 lingams, and waiting time.' },
-  { te: 'నీళ్ళ బాటిల్, చిన్న టవల్, పవర్ బ్యాంక్ తీసుకెళ్ళండి. దారిలో టాయిలెట్లు తక్కువ.', en: 'Carry water, a small towel and a power bank. Few toilets on the way.' },
-  { te: 'రమణాశ్రమం: ఉదయం 5:30 – రాత్రి 8:30. సమాధి హాలు ఉదయం 11 – మధ్యాహ్నం 2 మూసి ఉంటుంది. ఈరోజు సాయంత్రం 6 – 8:45 శ్రీ చక్ర పూజ (తమిళ నెల మొదటి రోజు).', en: 'Ramana Ashram: 5:30 AM–8:30 PM; samadhi hall closed 11 AM–2 PM. Tonight 6–8:45 PM: Sri Chakra puja (1st of the Tamil month).' },
+  { te: 'ఈరోజు ధనుర్మాసం మొదటి రోజు (తమిళంలో "మార్గళి" నెల). ఈ నెలంతా తెల్లవారుజామున దేవుడి పూజ చాలా విశేషం.', en: 'Today is the first day of Dhanurmasam (the Tamil month of Margazhi). Early-morning worship is special all this month.' },
+  { te: 'ఇక్కడ కొండే సాక్షాత్తు శివుడు. అందుకే గుడితో పాటు, కొండ చుట్టూ కూడా ప్రదక్షిణ చేస్తారు.', en: 'Here the hill itself is Shiva. That is why people go around the whole hill, not just the temple.' },
+  { te: 'పంచభూత క్షేత్రాల్లో అరుణాచలం అగ్ని క్షేత్రం. మన శ్రీకాళహస్తి వాయు క్షేత్రం.', en: 'Of the five element temples, Arunachala is Fire. Our Srikalahasti is Air.' },
+  { te: 'పెద్దల మాట: చిదంబరం దర్శిస్తే, తిరువారూర్‌లో పుడితే, కాశీలో మరణిస్తే ముక్తి. కానీ అరుణాచలాన్ని తలచుకుంటేనే ముక్తి.', en: 'An old saying: seeing Chidambaram, being born in Tiruvarur, or dying in Kashi brings liberation — but just remembering Arunachala is enough.' },
 ];

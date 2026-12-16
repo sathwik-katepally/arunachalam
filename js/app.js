@@ -1,14 +1,14 @@
 import { t, setLang, getLang, esc } from './i18n.js';
 import * as tts from './speech.js';
 import { Tracker, distanceM, formatDistance } from './geo.js';
-import { DARSHAN, STOPS, ROUTE, PHRASES, KNOW } from '../data/content.js';
+import { DARSHAN, STOPS, ROUTE, KNOW } from '../data/content.js';
 import { setRoute, getRoute, project, forward, sliceTo } from './route.js';
 
 /* ============================== State ============================== */
 const KEY = 'arunGuide.v1';
 const DEFAULTS = {
   lang: null, darshanStep: 0, darshanDone: false, visited: {}, giriDone: false,
-  scale: 0, family: '', meet: '', hints: {}, gps: null, tilesDone: false,
+  scale: 0, family: '', hints: {}, gps: null, tilesDone: false,
 };
 const state = load();
 function load() {
@@ -69,8 +69,8 @@ function L2(obj) { return t(obj); }
 function list(obj) { const v = obj?.[getLang()] ?? obj?.en ?? []; return Array.isArray(v) ? v : [v]; }
 function paras(text) { return String(text || '').split(/\n+/).map(p => `<p>${esc(p)}</p>`).join(''); }
 
-function listenBtn(id, extraClass = '') {
-  return `<button class="btn listen ${extraClass}" data-action="speak" data-speak="${id}" aria-pressed="false"><span aria-hidden="true">🔊</span> <span>${t('listen')}</span></button>`;
+function listenBtn(id, extraClass = '', label = '') {
+  return `<button class="btn listen ${extraClass}" data-action="speak" data-speak="${id}" aria-pressed="false"${label ? ` data-label="${esc(label)}"` : ''}><span aria-hidden="true">🔊</span> <span>${esc(label || t('listen'))}</span></button>`;
 }
 // Registry of speakable texts for the current render.
 let speakables = {};
@@ -89,7 +89,7 @@ function doSpeak(id, btn) {
   if (btn) {
     const lbl = btn.querySelector('span:last-child');
     if (lbl && btn.classList.contains('btn')) {
-      const sync = () => { lbl.textContent = btn.classList.contains('playing') ? t('stopListen') : t('listen'); };
+      const sync = () => { lbl.textContent = btn.classList.contains('playing') ? t('stopListen') : (btn.dataset.label || t('listen')); };
       sync();
       const mo = new MutationObserver(sync);
       mo.observe(btn, { attributes: true, attributeFilter: ['class'] });
@@ -205,34 +205,25 @@ const DN = DARSHAN.length;
 
 function stepText(s, withL1) {
   const parts = [L2(s.title) + '.', L2(s.l0)];
+  if (s.pray) parts.push(L2(s.pray) + '.');
   if (withL1) parts.push(...list(s.l1));
   return parts.join(' ');
 }
+const prayLine = s => s.pray ? `<p class="pray"><span aria-hidden="true">🙏</span> ${esc(L2(s.pray))}</p>` : '';
 
 function renderDarshan(n) {
   n = Math.max(0, Math.min(n, DN + 1));
   state.darshanStep = n;
-  if (n === DN + 1) state.darshanDone = true;
   save();
   setTop(t('darshan'), n >= 1 && n <= DN ? `${t('step')} ${n} ${t('of')} ${DN}` : '');
   setLamps(DN, i => i < n - 1 || state.darshanDone, n - 1);
 
   if (n === 0) {
-    const meet = state.meet || t('meetDefault');
-    regSpeak('all', [t('beforeInText'), t('remember3') + ':', t('rem1'), t('rem2', { place: meet }), t('rem3'),
-      ...DARSHAN.map((s, i) => `${i + 1}. ${stepText(s, true)}`)].join(' '));
+    regSpeak('all', [t('beforeInText'), ...DARSHAN.map((s, i) => `${i + 1}. ${stepText(s, true)}`), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
     view.innerHTML = `
       <h2 style="font-size:1.4rem;margin-top:4px">${t('beforeIn')}</h2>
       <p>${t('beforeInText')}</p>
-      ${listenBtn('all', 'block')}
-      <div class="card remember">
-        <h3>${t('remember3')}</h3>
-        <ol>
-          <li>${t('rem1')}</li>
-          <li>${esc(t('rem2', { place: meet }))}</li>
-          <li>${t('rem3')}</li>
-        </ol>
-      </div>
+      ${listenBtn('all', 'block', t('listenAll'))}
       <div class="card">
         <h3>${t('whatYouSee')}</h3>
         <ol class="overview">
@@ -244,16 +235,21 @@ function renderDarshan(n) {
   }
 
   if (n === DN + 1) {
-    regSpeak('fin', `${t('darshanDone')} ${t('darshanDoneText')}`);
+    regSpeak('fin', [t('readyTitle'), t('readyText'), t('prayTitle') + ':', t('pray1'), t('pray2'), t('pray3')].join(' '));
     view.innerHTML = `
-      <div class="finish">
-        <div class="big-lamp" aria-hidden="true">🪔</div>
-        <h1>${t('darshanDone')}</h1>
-        <p>${t('darshanDoneText')}</p>
-        ${listenBtn('fin')}
+      <h1 class="ready-h">${t('readyTitle')} 🙏</h1>
+      <p>${t('readyText')}</p>
+      <div class="card remember">
+        <h3>${t('prayTitle')}</h3>
+        <ol>
+          <li>${t('pray1')}</li>
+          <li>${t('pray2')}</li>
+          <li>${t('pray3')}</li>
+        </ol>
       </div>
+      ${listenBtn('fin')}
       ${actionbar(`<button class="btn ghost" data-action="darshan-step" data-n="${DN}">← ${t('back')}</button>
-        <button class="btn primary" data-action="go-giri">${t('goGiri')}</button>`)}`;
+        <button class="btn primary" data-action="darshan-done">${t('darshanFinished')}</button>`)}`;
     return;
   }
 
@@ -265,6 +261,7 @@ function renderDarshan(n) {
       <div class="place-icon" aria-hidden="true">${s.icon}</div>
       <h2 class="place-name">${esc(L2(s.title))}</h2>
       <p class="l0">${esc(L2(s.l0))}</p>
+      ${prayLine(s)}
       <div class="row">
         ${listenBtn('l0')}
         <button class="btn" data-action="more" aria-expanded="${ui.more}">${ui.more ? t('less') + ' ▴' : t('more') + ' ▾'}</button>
@@ -370,7 +367,8 @@ function renderCard() {
   const tag = reached ? (isExtra ? `📍 ${t('nearby')}` : `${t('reached')} 🙏`) : giri.mode === 'preview' ? `ℹ️ ${t('info')}` : `${t('onTheWay')} →`;
 
   const l0 = reached && s.id !== 'temple' ? `${L2(s.l0)}` : L2(s.l0);
-  regSpeak('l0', [L2(s.name) + '.', reached && s.kind === 'lingam' ? t('arrivedLine') : '', l0, ui.more ? list(s.l1).join(' ') : ''].filter(Boolean).join(' '));
+  const showPray = s.pray && (reached || giri.mode === 'preview');
+  regSpeak('l0', [L2(s.name) + '.', reached && s.kind === 'lingam' ? t('arrivedLine') : '', showPray ? L2(s.pray) + '.' : '', l0, ui.more ? list(s.l1).join(' ') : ''].filter(Boolean).join(' '));
   if (s.l2) regSpeak('l2', L2(s.l2));
 
   let nextLine = '';
@@ -402,17 +400,17 @@ function renderCard() {
   }
   const back = giri.mode === 'preview' ? `<button class="btn ghost" data-action="giri-continue">← ${t('back')}</button>` : '';
 
-  const driverBtn = `<button class="btn block" style="margin-top:12px" data-action="driver" data-id="${s.id}">🚕 ${t('showDriver')}</button>`;
   const undo = reached && isLingam && state.visited[s.id] ? `<button class="btn ghost block small" data-action="undo" data-id="${s.id}">${t('markUndo')}</button>` : '';
 
   view.innerHTML = `
     <article class="card giri-card ${reached ? 'reached' : ''}" aria-live="polite">
       <span class="state-tag">${tag}</span>
       ${cardHead(s)}
-      ${reached && isLingam ? `<p class="arrived">🙏 ${t('arrivedLine')}</p>` : ''}
+      ${reached && isLingam ? `<p class="arrived">${t('arrivedLine')}</p>` : ''}
+      ${showPray ? prayLine(s) : ''}
       <p class="l0">${esc(l0)}</p>
       <button class="btn block more-btn" data-action="more" aria-expanded="${ui.more}">${ui.more ? t('less') + ' ▴' : t('more') + ' ▾'}</button>
-      ${ui.more ? moreBlock(s, driverBtn) : ''}
+      ${ui.more ? moreBlock(s) : ''}
       ${nextLine}
       ${onway}
       ${gpsBanner()}
@@ -619,8 +617,6 @@ function openHelp() {
       ${fam
         ? `<a class="btn" href="tel:${esc(fam)}"><span class="ico">📞</span><span>${t('callFamily')}<small>${esc(fam)}</small></span></a>`
         : `<button class="btn" data-action="set-family"><span class="ico">📞</span><span>${t('callFamily')}<small>${t('callFamilySet')}</small></span></button>`}
-      <button class="btn" data-action="lost"><span class="ico">📍</span><span>${t('lost')}<small>${t('lostSub')}</small></span></button>
-      <button class="btn" data-action="phrases"><span class="ico">🗣️</span><span>${t('tamilWords')}<small>${t('tamilWordsSub')}</small></span></button>
       <div class="row">
         <button class="btn" data-action="scale"><span class="ico">A+</span> ${t('biggerText')}</button>
         <button class="btn" data-action="toggle-lang">${t('switchLang')}</button>
@@ -629,55 +625,6 @@ function openHelp() {
       ${fam ? `<button class="btn ghost small" data-action="set-family">${t('callFamilySet')}</button>` : ''}
       <button class="btn ghost small" data-action="reset">${t('resetAll')}</button>
     </div>`);
-}
-
-function openLost() {
-  const meet = state.meet || t('meetDefault');
-  regSpeak('meet', `${t('meetAt')}: ${meet}`);
-  openSheet(`
-    <h2 class="sheet-title">📍 ${t('lost')}</h2>
-    <div class="card" style="text-align:center">
-      <div class="muted small">${t('meetAt')}</div>
-      <div style="font-size:1.4rem;font-weight:800;color:var(--head);margin:6px 0">${esc(meet)}</div>
-      ${listenBtn('meet')}
-    </div>
-    <div class="sheet-list" style="margin-top:12px">
-      <button class="btn primary" data-action="share-loc">📤 ${t('shareLoc')}</button>
-      ${state.family ? `<a class="btn" href="tel:${esc(state.family)}">📞 ${t('callFamily')}</a>` : ''}
-      <button class="btn ghost small" data-action="set-meet">${t('changeMeet')}</button>
-      <p class="muted small" style="text-align:center">${t('emergency')}</p>
-    </div>`);
-}
-
-function openPhrases() {
-  PHRASES.forEach((p, i) => regSpeak(`ph${i}`, p.ta, 'ta'));
-  openSheet(`
-    <h2 class="sheet-title">🗣️ ${t('tamilWords')}</h2>
-    <div class="sheet-list">
-      ${PHRASES.map((p, i) => `
-        <div class="phrase-row">
-          <div class="phrase">
-            <div class="ta" lang="ta">${esc(p.ta)}</div>
-            <div class="say">🗣️ ${esc(p.say)}</div>
-            <div class="mean">${esc(L2(p.mean))}</div>
-          </div>
-          <button class="icon-btn" data-action="speak" data-speak="ph${i}" aria-label="${t('listen')}">🔊</button>
-        </div>`).join('')}
-    </div>`);
-}
-
-function openDriver(id) {
-  const s = byId[id];
-  regSpeak('drv', `${s.ta} போகணும்.`, 'ta');
-  openSheet(`
-    <div class="driver-card">
-      <div class="muted small">${t('driverSay')}</div>
-      <div class="ta" lang="ta" style="margin-top:14px">${esc(s.ta)}</div>
-      <div class="ta2" lang="ta">போகணும் 🙏</div>
-      <div class="tr">(${esc(L2(s.name))} — ${t('goThere')})</div>
-      <div style="margin-top:16px"><button class="icon-btn" style="width:72px;height:72px;font-size:1.8rem" data-action="speak" data-speak="drv" aria-label="${t('listen')}">🔊</button></div>
-    </div>
-    <button class="btn block" data-action="close-sheet">${t('close')}</button>`);
 }
 
 function openLocAsk() {
@@ -694,21 +641,6 @@ function openLocAsk() {
     </div>`);
 }
 
-async function shareLocation() {
-  const send = (txt) => {
-    if (navigator.share) navigator.share({ text: txt }).catch(() => {});
-    else location.href = `https://wa.me/?text=${encodeURIComponent(txt)}`;
-  };
-  const viaFix = fix => send(`${t('shareText')}: https://maps.google.com/?q=${fix[0].toFixed(6)},${fix[1].toFixed(6)}`);
-  if (giri.lastFix) return viaFix(giri.lastFix.here);
-  if (!navigator.geolocation) return send(t('shareText'));
-  toast(t('locWaiting'), 4000);
-  navigator.geolocation.getCurrentPosition(
-    p => viaFix([p.coords.latitude, p.coords.longitude]),
-    () => send(`${t('shareText')}: ${state.meet || t('meetDefault')}`),
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
-}
-
 /* ============================== Events ============================= */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-action]');
@@ -722,6 +654,10 @@ document.addEventListener('click', e => {
     case 'help': openHelp(); break;
     case 'close-sheet': closeSheet(); break;
     case 'go-darshan': ui = { more: false, story: false }; go(`#/darshan/${state.darshanDone ? 0 : state.darshanStep}`); break;
+    case 'darshan-done':
+      state.darshanDone = true; state.darshanStep = DN + 1; save(); tts.stop();
+      ui = { more: false, story: false }; go('#/'); toast(t('darshanDone'), 4000);
+      break;
     case 'darshan-step': ui = { more: false, story: false }; tts.stop(); go(`#/darshan/${el.dataset.n}`); window.scrollTo(0, 0); break;
     case 'go-giri': ui = { more: false, story: false }; go('#/giri'); break;
     case 'speak': doSpeak(el.dataset.speak, el); break;
@@ -745,7 +681,6 @@ document.addEventListener('click', e => {
     case 'giri-continue': setFocus(nextTarget(), 'onway'); break;
     case 'giri-finish': state.giriDone = true; save(); giri.mode = 'done'; giri.focus = 'temple'; chime(); renderGiriDone(); break;
     case 'undo': delete state.visited[el.dataset.id]; save(); setFocus(el.dataset.id, 'onway'); break;
-    case 'driver': openDriver(el.dataset.id); break;
     case 'recenter':
       following = true;
       if (giri.lastFix) map.setView(giri.lastFix.here, Math.max(map.getZoom(), 16));
@@ -754,23 +689,15 @@ document.addEventListener('click', e => {
       break;
     case 'gps-yes': closeSheet(); startGps(); break;
     case 'gps-no': state.gps = 'off'; save(); giri.gpsState = 'off'; closeSheet(); renderCardSoft(); break;
-    case 'lost': openLost(); break;
-    case 'phrases': openPhrases(); break;
-    case 'share-loc': shareLocation(); break;
     case 'scale': state.scale = (state.scale + 1) % 3; save(); applyScale(); setTimeout(() => map?.invalidateSize(), 100); break;
     case 'set-family': {
       const v = prompt(t('enterNumber'), state.family || '');
       if (v !== null) { state.family = v.replace(/[^\d+]/g, ''); save(); toast(t('saved'), 2500); openHelp(); }
       break;
     }
-    case 'set-meet': {
-      const v = prompt(t('meetAt'), state.meet || t('meetDefault'));
-      if (v !== null) { state.meet = v.trim(); save(); toast(t('saved'), 2500); openLost(); }
-      break;
-    }
     case 'reset':
       if (confirm(t('resetConfirm'))) {
-        const keep = { lang: state.lang, family: state.family, meet: state.meet, scale: state.scale, gps: state.gps, tilesDone: state.tilesDone };
+        const keep = { lang: state.lang, family: state.family, scale: state.scale, gps: state.gps, tilesDone: state.tilesDone };
         Object.assign(state, DEFAULTS, keep, { visited: {}, hints: { locAsked: 1 } }); save();
         giri = { focus: null, mode: 'onway', lastFix: giri.lastFix, gpsState: giri.gpsState };
         closeSheet(); go('#/');
